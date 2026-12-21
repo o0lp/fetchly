@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+- Add request-only `ExecuteAsync()` and `ExecuteAsync<T>()` extensions with a
+  long-lived default transport and cancellation support.
+- Support synchronous `Execute()` / `Execute<T>()` with shared, configured, or
+  explicit clients, plus `FetchlyClient.Send()` for low-level messages.
+- Allow a caller-owned `ServiceRequest.Client` for configured clients without
+  passing the client at every execution; explicit-client execution still wins.
+- Disable automatic cookies on the shared transport to avoid cross-test cookie
+  leakage; rotate pooled connections after two minutes on .NET 8+.
+- Expand the README and add guides for requests, responses, clients, and testing.
+- Preserve the 0.1.0 explicit-client APIs and behavior.
+
 ## 0.1.0
 
 - Initial HTTP execution, buffered response inspection and JSON deserialization.

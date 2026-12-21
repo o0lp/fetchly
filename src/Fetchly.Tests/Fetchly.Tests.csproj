@@ -12,10 +12,14 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(FetchlyForceNetStandard)' == 'true'">
     <DefineConstants>$(DefineConstants);FETCHLY_NETSTANDARD</DefineConstants>
+    <FetchlyNetStandardTarget Condition="'$(FetchlyNetStandardTarget)' == ''">netstandard2.0</FetchlyNetStandardTarget>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(FetchlyForceNetStandard)' == 'true' and '$(FetchlyNetStandardTarget)' == 'netstandard2.1'">
+    <DefineConstants>$(DefineConstants);FETCHLY_NETSTANDARD21</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Fetchly\Fetchly.csproj" Condition="'$(FetchlyForceNetStandard)' != 'true'" />
-    <ProjectReference Include="..\Fetchly\Fetchly.csproj" SetTargetFramework="TargetFramework=netstandard2.0" Condition="'$(FetchlyForceNetStandard)' == 'true'" />
+    <ProjectReference Include="..\Fetchly\Fetchly.csproj" SetTargetFramework="TargetFramework=$(FetchlyNetStandardTarget)" Condition="'$(FetchlyForceNetStandard)' == 'true'" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
     <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />

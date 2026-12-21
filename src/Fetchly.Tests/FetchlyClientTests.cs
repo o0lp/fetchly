@@ -14,6 +14,40 @@ namespace Fetchly.Tests;
 public sealed class FetchlyClientTests
 {
     [TestMethod]
+    public void SynchronousSendReturnsErrorsAsResponsesAndPropagatesFailures()
+    {
+        using var scope = TestLogs.BeginScope();
+        using var http = new HttpClient(new StubHandler((message, token) =>
+        {
+            token.ThrowIfCancellationRequested();
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.BadRequest)
+            {
+                RequestMessage = message,
+                Content = new StringContent("{\"Name\":\"error\"}")
+            });
+        }));
+        var client = new FetchlyClient(http);
+        using (var message = new HttpRequestMessage(HttpMethod.Get, "https://example.test/"))
+        using (var response = client.Send(message))
+        {
+            response.StatusCode.IsEqualTo(HttpStatusCode.BadRequest, "HTTP error remains inspectable");
+            response.ReadJson<Model>()!.Name.IsEqualTo("error", "explicit JSON parsing");
+        }
+        using var second = new HttpRequestMessage(HttpMethod.Get, "https://example.test/");
+        using var reused = client.Send(second);
+        reused.StatusCode.IsEqualTo(HttpStatusCode.BadRequest, "client retained after response disposal");
+        ((Action)(() => client.Send(null!))).ThrowsExactly<ArgumentNullException>("null request");
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        using var canceled = new HttpRequestMessage(HttpMethod.Get, "https://example.test/");
+        ((Action)(() => client.Send(canceled, cancellation.Token))).ThrowsExactly<TaskCanceledException>("sync send cancellation");
+        using var failing = new HttpClient(new StubHandler((_, _) => throw new HttpRequestException("offline")));
+        using var failed = new HttpRequestMessage(HttpMethod.Get, "https://example.test/");
+        ((Action)(() => new FetchlyClient(failing).Send(failed))).ThrowsExactly<HttpRequestException>("original exception is not wrapped");
+        scope.Log.ThrowIfFailed();
+    }
+
+    [TestMethod]
     public async Task SendsRequestAndReturnsResponseDetails()
     {
         using var scope = TestLogs.BeginScope();
@@ -153,7 +187,11 @@ public sealed class FetchlyClientTests
         using var scope = TestLogs.BeginScope();
         var target = typeof(FetchlyClient).Assembly.GetCustomAttributes(typeof(TargetFrameworkAttribute), false)
             .Cast<TargetFrameworkAttribute>().Single().FrameworkName;
+#if FETCHLY_NETSTANDARD21
+        target.IsEqualTo(".NETStandard,Version=v2.1", "netstandard asset");
+#else
         target.IsEqualTo(".NETStandard,Version=v2.0", "netstandard asset");
+#endif
         scope.Log.ThrowIfFailed();
     }
 #endif
