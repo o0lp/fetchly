@@ -13,6 +13,8 @@
   <PropertyGroup Condition="'$(FetchlyForceNetStandard)' == 'true'">
     <DefineConstants>$(DefineConstants);FETCHLY_NETSTANDARD</DefineConstants>
     <FetchlyNetStandardTarget Condition="'$(FetchlyNetStandardTarget)' == ''">netstandard2.0</FetchlyNetStandardTarget>
+    <OutputPath>bin\$(Configuration)\$(FetchlyNetStandardTarget)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\$(FetchlyNetStandardTarget)\</IntermediateOutputPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(FetchlyForceNetStandard)' == 'true' and '$(FetchlyNetStandardTarget)' == 'netstandard2.1'">
     <DefineConstants>$(DefineConstants);FETCHLY_NETSTANDARD21</DefineConstants>
