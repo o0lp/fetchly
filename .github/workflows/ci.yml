@@ -46,6 +46,8 @@ jobs:
           }
       - name: Exercise .NET Standard 2.0 asset
         run: dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:CollectCoverage=false
+      - name: Exercise .NET Standard 2.1 asset
+        run: dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:FetchlyNetStandardTarget=netstandard2.1 -p:CollectCoverage=false
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -14,6 +14,13 @@ public sealed class FetchlyClient
         _client = client ?? throw new ArgumentNullException(nameof(client));
     }
 
+    /// <summary>Blocks until a request completes and its response body is buffered. Prefer asynchronous execution in asynchronous code.</summary>
+    /// <param name="request">A request which has not previously been sent.</param>
+    /// <param name="cancellationToken">A token that cancels the request and response buffering.</param>
+    /// <returns>A response owned by the caller, including non-success HTTP responses.</returns>
+    public FetchlyResponse Send(HttpRequestMessage request, CancellationToken cancellationToken = default)
+        => SendAsync(request, cancellationToken).GetAwaiter().GetResult();
+
     /// <summary>Sends a request, buffering its response body before returning.</summary>
     /// <param name="request">A request which has not previously been sent.</param>
     /// <param name="cancellationToken">A token that cancels the request and response buffering.</param>

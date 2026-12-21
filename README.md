@@ -1,54 +1,88 @@
 # Fetchly
 
-Fetchly is a reusable HTTP execution library for API tests. It uses caller-owned
-`HttpClient` instances, standard .NET request types, and no ServiceStack dependencies.
-It targets .NET Standard 2.0 and 2.1 and .NET 8, 9, 10 and 11. The Standard
-assets depend on System.Text.Json; modern .NET assets have no package dependencies.
+![Fetchly](https://raw.githubusercontent.com/o0lp/fetchly/main/icon.png)
+
+[![CI](https://github.com/o0lp/fetchly/actions/workflows/ci.yml/badge.svg)](https://github.com/o0lp/fetchly/actions/workflows/ci.yml)
+[![NuGet](https://img.shields.io/nuget/v/Fetchly.svg)](https://www.nuget.org/packages/Fetchly)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/o0lp/fetchly/blob/main/LICENSE)
+
+HTTP request and response helpers for .NET API tests. Start with a `ServiceRequest`,
+execute it synchronously or asynchronously, and inspect the status, body, timing,
+headers, and optional typed data.
+Fetchly handles HTTP execution, not assertions or test-framework lifecycle.
 
 ```csharp
-using System.Net;
-using System.Net.Http.Headers;
 using Fetchly;
-using Softly.Extensions;
-using Softly.Logging;
 
-using var http = new HttpClient
+var request = new ServiceRequest
 {
-    BaseAddress = new Uri("https://example.test/"),
-    MaxResponseContentBufferSize = 1024 * 1024
+    BaseUrl = "https://example.test/api/",
+    Route = "items/42"
 };
-http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-var client = new FetchlyClient(http);
-using var request = new HttpRequestMessage(HttpMethod.Get, "items?id=42");
-using var response = await client.SendAsync(request, cancellationToken);
-using var assertions = TestLogs.BeginScope();
-((int)response.StatusCode).IsEqualTo((int)HttpStatusCode.OK, "status");
-var item = response.ReadJson<Item>();
-assertions.Log.ThrowIfFailed();
+using var response = await request.ExecuteAsync();
+Console.WriteLine($"{response.HttpStatusCode}: {response.Content}");
 ```
 
-The caller owns the `HttpClient` and `HttpRequestMessage` and must dispose the
-returned response. `Content` is a buffered decoded `string`; `Message` exposes
-the original response, including content headers. Set
-`HttpClient.MaxResponseContentBufferSize` before sending to bound the buffered
-response bytes. HTTP error statuses are returned rather than thrown; transport,
-cancellation, size-limit, decoding and JSON errors propagate. `ReadJson<T>()`
-deserializes on any HTTP status and throws for an empty or malformed JSON body.
-Avoid logging bodies, authorization headers or URLs containing secrets.
+No client setup is required for an absolute URL. The execution extensions manage
+a shared, long-lived HTTP transport, not a new `HttpClient` per call. For
+authentication, relative routes, cookies, custom handlers, or transport settings,
+provide a configured client without changing the request-building workflow.
 
-For JSON, set `request.Content` to a `StringContent` with the appropriate
-media type. For forms use `FormUrlEncodedContent`. Encode query names and values
-with `Uri.EscapeDataString` and construct the URI explicitly. Set redirects,
-timeouts and certificates on the caller's HTTP client/handler. Fetchly does not
-perform assertions; use Softly or another assertion library.
+## Installation and platforms
 
-### Service request workflow
+```powershell
+dotnet add package Fetchly
+```
 
-For tests that build requests from a base URL, route, parameters and a model:
+| Package | Purpose |
+| --- | --- |
+| `Fetchly` | Request construction, HTTP execution, buffered response inspection, and JSON deserialization. |
+
+Targets .NET Standard 2.0, .NET Standard 2.1, and .NET 8, 9, 10, and 11. The
+Standard assets use the `System.Text.Json` package; modern .NET assets have no
+package dependencies. There are no ServiceStack dependencies and no required
+assertion library, dependency-injection container, or test framework.
+
+.NET Standard 2.0 can be consumed by compatible .NET Framework and Mono hosts;
+the test suite exercises both Standard assets on .NET 8, not inside every host.
+Examples use modern C# syntax; adapt object/collection initializers for older
+compilers. Network tests require an accessible HTTP(S) service.
+
+## Documentation
+
+The [documentation guide](https://github.com/o0lp/fetchly/blob/main/docs/index.md)
+expands this quick start:
+
+- [Getting started](https://github.com/o0lp/fetchly/blob/main/docs/getting-started.md): first request and a complete MSTest example.
+- [Building requests](https://github.com/o0lp/fetchly/blob/main/docs/requests.md): URLs, parameters, headers, JSON, and forms.
+- [Clients and ownership](https://github.com/o0lp/fetchly/blob/main/docs/clients.md): shared defaults, custom clients, cancellation, and parallel tests.
+- [Responses and errors](https://github.com/o0lp/fetchly/blob/main/docs/responses.md): typed data, disposal, exceptions, and diagnostics.
+- [API reference and migration](https://github.com/o0lp/fetchly/blob/main/docs/api-reference.md): public entry points and migration decisions.
+
+## Why Fetchly
+
+| Need | Fetchly |
+| --- | --- |
+| Start from a request, not HTTP plumbing | `new ServiceRequest { ... }` and `ExecuteAsync()`. |
+| Keep full control of HTTP behavior | Optional caller-owned `HttpClient` through `FetchlyClient`. |
+| Inspect API errors as test results | HTTP 4xx/5xx remain responses, not automatically thrown exceptions. |
+| Inspect the actual sent body and final URL | `SentBody` and `FinalUri` on service responses. |
+| Use existing .NET messages | `FetchlyClient.SendAsync(HttpRequestMessage, ...)`. |
+| Keep tests framework-independent | Use Softly, another assertion library, or your framework's assertions. |
+
+Fetchly does not generate endpoint clients, discover routes from DTOs, retry
+requests, assert responses, or automatically log potentially sensitive payloads.
+
+## Quick start
+
+### Request-only execution
+
+Import `Fetchly` to bring the execution extensions into scope. Supply `BaseUrl`
+and `Route`, or put an absolute URL directly in `Route`.
 
 ```csharp
-using var http = new HttpClient();
-var client = new FetchlyClient(http);
+using Fetchly;
+
 var request = new ServiceRequest
 {
     BaseUrl = "https://example.test/api/",
@@ -57,71 +91,276 @@ var request = new ServiceRequest
     DataObject = new { Name = "example" }
 };
 request.QueryParams["page"] = "1";
-request.Headers["X-Test"] = "value";
-request.AddParameters([
-    new ServiceParameter { Name = "filter", Value = "a&b", Type = ServiceParameterType.QueryString }
-]);
-using var result = await request.ExecuteAsync<Item>(client, cancellationToken);
+request.Headers["X-Test"] = "request-only";
+
+using var result = await request.ExecuteAsync<Item>(cancellationToken);
 var status = result.Response.HttpStatusCode;
 var sentJson = result.Response.SentBody;
-var item = result.Data;
+Item? item = result.Data;
+
+public sealed class Item
+{
+    public string? Name { get; set; }
+}
 ```
 
-`ExecuteAsync(client)` returns a raw `ServiceResponse`, including HTML and error
-bodies. `ExecuteAsync<T>(client)` also deserializes nonempty JSON on successful
-or 409 responses; other HTTP errors and HTML, plain text, or PDF responses have
-default data. Invalid JSON throws rather than being silently ignored. Model
-property matching is case-insensitive by default; `JsonOptions` overrides the
-settings for both serialization and typed deserialization. An absolute route
-takes precedence over the base URL; query names and values are encoded and
-appended to existing query strings. Raw `Json` takes precedence over body
-parameters, which take precedence over `DataObject`. A string `DataObject` is
-sent verbatim. `FormParameters` sends URL-encoded fields and cannot be combined
-with a JSON body. Unlike the old form path, it does not force POST; set `Method`
-explicitly. Responses own their request and must be disposed.
-The mutable request object must not be modified while executing.
+Use `ExecuteAsync()` for a raw `ServiceResponse`, or `ExecuteAsync<T>()` for a
+`ServiceResult<T>` containing `Response` and optional `Data`. Dispose the
+response/result with `using`; this does not dispose the HTTP client.
 
-## Migration from the custom API helpers
+### Synchronous execution
 
-This is a manual migration map, not a claim that the consuming application has
-been migrated:
+The same request can be executed in synchronous tests without `await`:
 
-| Existing custom helper | Fetchly / .NET replacement |
-| --- | --- |
-| `CheckLinkUri` | Send a GET and check `IsSuccessStatusCode`. |
-| `InitHttpClient` | Configure and retain an `HttpClient`; set `BaseAddress`, bearer authorization and handler explicitly. |
-| `InitJsonApiClient`, `InitJsonServiceClient` | Configure `HttpClient` and create `FetchlyClient`; supply routes, serialization, timeout and headers explicitly. |
-| `GetAsync`, `PostAsync`, `PatchAsync`, `PutAsync`, `DeleteAsync` | Create `HttpRequestMessage` with the corresponding method and call `SendAsync`. |
-| `DeserializeResponseContent<T>` | `response.ReadJson<T>()`; unlike the old helper this is explicit and applies to any status, including 409. |
-| `Execute<T>`, `Execute`, `RunService<T>` | `ServiceRequest.ExecuteAsync<T>(client)` or `ExecuteAsync(client)`; inspect `Data` and `Response` / raw response. |
-| `RunGenericResponseService` | `ExecuteAsync<T>` with the application's own envelope DTO, or `JsonElement` for an untyped envelope. |
-| `AddParameters` | `ServiceRequest.AddParameters` supports query and raw JSON body parameters; use `FormParameters` for forms. |
-| `SetFeatureFlagOverrideHeader` | Serialize the application's flags and add its chosen header to the request. |
-| `LogResponseDetails` | Application-owned logging; no automatic request/response logging is performed. |
+```csharp
+var request = new ServiceRequest { Route = "https://example.test/api/items/42" };
+using var response = request.Execute();
+// Or, when typed data is needed:
+using var result = request.Execute<Item>(cancellationToken);
+```
 
-ServiceStack request DTO routing, ServiceStack serializers, the old automatic
-POST override for form/`UseHttpClient` requests, company-specific DTOs and
-observed-call recording are not provided. `ServiceParameter` does not accept
-the old ignored `GetOrPost`, URL-segment or header parameter types; set headers
-directly and construct path segments explicitly. Explicitly select the correct method
-when migrating; redirects are controlled by the supplied handler. Result/null,
-error-deserialization, URL construction and logging behavior differ from the
-old helpers and require review at each call site.
+`Execute` / `Execute<T>` support the same shared, configured, and explicit clients,
+cancellation, response ownership, and JSON rules as their async counterparts.
+The low-level client similarly provides `Send` and `SendAsync`. Synchronous methods
+block on the async pipeline and propagate original exceptions, not
+`AggregateException` wrappers. Prefer async methods in async tests, UI contexts,
+and high-concurrency code; sync calls occupy a thread while waiting. Custom
+handlers used synchronously must not require the blocked caller's synchronization
+context to complete.
 
-## Development
+### Configured client, same request workflow
 
-`dotnet format Fetchly.slnx`, `dotnet format Fetchly.slnx --verify-no-changes`,
-`dotnet build Fetchly.slnx -c Release`, and
-`dotnet test Fetchly.slnx -c Release` run formatting, builds and the MSTest
-suite with Softly assertions and Coverlet. To exercise the .NET Standard 2.0
-asset, run `dotnet test src/Fetchly.Tests -c Release -f net8.0
--p:FetchlyForceNetStandard=true -p:CollectCoverage=false`.
+Configure and retain the HTTP client for the lifetime of your fixture or service.
+Assign `Client` when building a request if you do not want to pass it at execution.
 
-For a local feed, run `dotnet pack src/Fetchly/Fetchly.csproj -c Release -o artifacts`
-and add the absolute `artifacts` directory as a NuGet package source in the
-consumer. The local package ID/version are `Fetchly`/`0.1.0`.
+```csharp
+using System.Net.Http.Headers;
+using Fetchly;
 
-The tag-triggered release workflow requires separately configured NuGet trusted
-publishing, the `NUGET_USER` repository variable and the `nuget` environment
-with appropriate reviewers. These external settings are not established by
-this repository. No release or package is published by a local pack.
+using var http = new HttpClient
+{
+    BaseAddress = new Uri("https://example.test/api/"),
+    Timeout = TimeSpan.FromSeconds(30),
+    MaxResponseContentBufferSize = 1024 * 1024
+};
+http.DefaultRequestHeaders.Authorization =
+    new AuthenticationHeaderValue("Bearer", token);
+var client = new FetchlyClient(http);
+
+var request = new ServiceRequest { Client = client, Route = "items/42" };
+using var result = await request.ExecuteAsync<Item>(cancellationToken);
+```
+
+`Client` is caller-owned. The original APIs also remain available:
+`request.ExecuteAsync(client, cancellationToken)` and
+`request.ExecuteAsync<Item>(client, cancellationToken)`. An explicit client
+argument takes precedence over `request.Client`. Passing an explicit null client
+still throws; it does not select the default transport.
+
+There is no mutable global client configuration. Set headers on each request
+for test-specific authorization; do not mutate a shared client's default headers
+while other tests are executing.
+
+### Assertions with Softly
+
+Softly is optional and installed separately:
+
+```powershell
+dotnet add package Softly
+```
+
+```csharp
+using Fetchly;
+using Softly.Extensions;
+using Softly.Logging;
+
+using var scope = TestLogs.BeginScope();
+var request = new ServiceRequest { Route = "https://example.test/health" };
+using var response = await request.ExecuteAsync();
+
+response.HttpStatusCode.IsOk("health status");
+response.Content.ContainsText("ready", "health body");
+scope.Log.ThrowIfFailed();
+```
+
+Create a scope for each test, not a shared static scope, and check its log before
+the test finishes. See the [MSTest example](https://github.com/o0lp/fetchly/blob/main/docs/getting-started.md)
+or use the Softly test-framework adapter appropriate to your project.
+
+## Building requests
+
+### URLs and query strings
+
+```csharp
+var request = new ServiceRequest
+{
+    BaseUrl = "https://example.test/api/",
+    Route = "/items?existing=1"
+};
+request.QueryParams["search"] = "a&b";
+request.AddParameters([
+    new ServiceParameter
+    {
+        Name = "tag",
+        Value = "x y",
+        Type = ServiceParameterType.QueryString
+    }
+]);
+// https://example.test/api/items?existing=1&search=a%26b&tag=x%20y
+using var response = await request.ExecuteAsync();
+```
+
+An absolute HTTP(S) `Route` wins over `BaseUrl`. Otherwise a route is appended
+to the base URL's path; leading route slashes do not discard that path.
+With no `BaseUrl`, relative routes use a configured `HttpClient.BaseAddress`
+and standard .NET URI resolution. The shared default client has no base address.
+Query names and values are escaped; null query values become empty values.
+Do not pre-encode them. Use additional parameters for repeated query keys.
+
+### JSON bodies
+
+```csharp
+var request = new ServiceRequest
+{
+    Route = "https://example.test/items",
+    Method = HttpMethod.Put,
+    DataObject = new { Name = "sample" },
+    JsonOptions = new System.Text.Json.JsonSerializerOptions
+    {
+        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+    }
+};
+using var result = await request.ExecuteAsync<Item>();
+```
+
+Body precedence is `Json`, then the last `RequestBody` parameter, then
+`DataObject`. A string `DataObject` is sent verbatim rather than JSON-quoted.
+Other objects are serialized with `System.Text.Json`. `JsonOptions` also controls
+typed response deserialization; without it, response property matching is
+case-insensitive. The default method is GET even when a body is present:
+always select the API's intended method.
+
+### Forms and headers
+
+```csharp
+var request = new ServiceRequest
+{
+    Route = "https://example.test/forms",
+    Method = HttpMethod.Post
+};
+request.FormParameters["name"] = "a&b z";
+request.Headers["Accept"] = "application/json";
+using var response = await request.ExecuteAsync();
+```
+
+Forms use `application/x-www-form-urlencoded`, and cannot be combined with a JSON
+or raw body. Headers are applied to the request or its content as appropriate;
+`Content-Type` can override the default body's media type. A header that cannot
+be applied throws rather than being ignored. There is no automatic method override,
+URL-segment substitution, multipart builder, or implicit DTO route lookup.
+
+## Responses and failure behavior
+
+| Execution | Result | JSON behavior |
+| --- | --- | --- |
+| `request.ExecuteAsync()` | `ServiceResponse` | No automatic deserialization. |
+| `request.ExecuteAsync<T>()` | `ServiceResult<T>` | Reads eligible nonempty bodies on 2xx or 409. |
+| `client.SendAsync(message)` | `FetchlyResponse` | Call `ReadJson<T>()` explicitly on any status. |
+
+`Execute()`, `Execute<T>()`, and `Send(message)` return the same response types
+synchronously, with the same status and JSON behavior.
+
+Service responses expose `HttpStatusCode`, `IsSuccessStatusCode`, decoded
+`Content`, `FinalUri`, `ExecutionTime`, response `Headers`, and `SentBody`.
+`RawResponse.Message` gives access to the underlying message and content headers.
+The response body is buffered before execution returns; this is not a streaming API.
+
+Typed service execution returns default data for other HTTP errors, empty bodies,
+or `text/html`, `text/plain`, and `application/pdf` media types. Malformed eligible
+JSON throws `JsonException`. With default converters, JSON `null` produces null data
+for reference and nullable value types, throws `JsonException` for non-nullable value
+types such as `int`, and yields a `JsonElement` with `ValueKind.Null` for `JsonElement`.
+When deserialization is skipped, value-type data may be `0`, `false`, or another
+default value; always inspect the status too.
+Use your own envelope DTO or `JsonElement` for nested/untyped response data.
+
+HTTP 4xx/5xx do not automatically throw. Transport failures, cancellation,
+timeouts, response size limits, decoding errors, invalid request configuration,
+and JSON errors propagate. Fetchly does not swallow failures, retry writes, or
+turn them into success-shaped responses.
+
+## Client lifetime and parallel tests
+
+The request-only default owns one lazily created HTTP client for the process.
+Automatic cookies are disabled so a server's `Set-Cookie` cannot leak into another
+test. .NET 8+ recycles pooled connections after two minutes to refresh DNS on new
+connections. Standard assets use `HttpClientHandler`; they do not configure an
+equivalent connection lifetime. Defaults otherwise follow .NET (including the
+100-second timeout, platform proxy/TLS behavior, redirects, and buffering limit).
+Provide your own client when those defaults do not meet your needs.
+
+Fetchly never disposes a caller-supplied client. Configure authentication, handler
+chains, cookie containers, redirects, TLS policy, timeout, proxy, and buffer size
+before sending. Keep certificate validation enabled. `IHttpClientFactory` clients
+can be wrapped in `FetchlyClient`; their lifetime remains the application's concern.
+
+Each execution builds a fresh message, so a `ServiceRequest` can be reused
+sequentially. Do not mutate it or its dictionaries/options during execution.
+Prefer independent requests per parallel test and independent handlers for tests
+that need separate cookie or authentication state.
+
+## Low-level .NET messages
+
+```csharp
+using var http = new HttpClient(); // retain across requests in real fixtures
+var client = new FetchlyClient(http);
+using var message = new HttpRequestMessage(HttpMethod.Get, "https://example.test/items");
+using var response = await client.SendAsync(message, cancellationToken);
+var data = response.ReadJson<Item>();
+```
+
+For this low-level path, the caller owns the client and request message, as well
+as the returned response. `ReadJson<T>()` deserializes regardless of status or
+media type, and throws for an empty or malformed JSON body.
+
+## Diagnostics and sensitive data
+
+Fetchly performs no automatic logging or redaction. Avoid logging authorization,
+cookies, raw bodies, or URLs containing tokens or personal data. `Content` and
+`SentBody` are raw decoded payloads. Application-owned loggers must redact them
+before writing or attaching them to test reports. `FinalUri` reflects the final
+request URI when supplied by the handler; it may differ after redirects.
+
+## Development and packaging
+
+```powershell
+dotnet restore Fetchly.slnx
+dotnet format Fetchly.slnx --verify-no-changes --no-restore
+dotnet build Fetchly.slnx -c Release --no-restore
+dotnet test Fetchly.slnx -c Release --no-build
+dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:CollectCoverage=false
+dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:FetchlyNetStandardTarget=netstandard2.1 -p:CollectCoverage=false
+dotnet pack src/Fetchly/Fetchly.csproj -c Release -o artifacts
+```
+
+Commands assume the repository root and SDK/runtimes for all declared modern
+targets. Tests use MSTest, method-level parallelism, per-test Softly scopes, and
+Coverlet. CI requires line coverage strictly above 91% for each modern target;
+there are no production coverage exclusions. Both Standard assets are exercised
+on .NET 8, with a framework-attribute assertion confirming the selected asset.
+
+For a local feed, add the absolute `artifacts` directory as a package source in
+the consumer. This change produces `Fetchly` version `0.2.0`.
+Packing validates the multi-target package but does not publish or release it.
+The tag-triggered publishing workflow requires separately configured NuGet trusted
+publishing, the `NUGET_USER` repository variable, and the `nuget` environment.
+
+## Support and versioning
+
+Fetchly is MIT licensed. Report reproducible problems or feature requests through
+[GitHub issues](https://github.com/o0lp/fetchly/issues), omitting secrets and private
+endpoints. Release changes are recorded in the
+[changelog](https://github.com/o0lp/fetchly/blob/main/changelog.md).
+Versioning follows SemVer; review migration notes while the package is pre-1.0.
+The 0.2.0 request-only APIs are additive: existing explicit-client execution
+continues to work with the same ownership and response semantics.

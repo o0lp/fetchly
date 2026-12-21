@@ -6,6 +6,9 @@ namespace Fetchly;
 /// <summary>Describes a reusable API request without owning an HTTP client.</summary>
 public sealed class ServiceRequest
 {
+    /// <summary>An optional caller-owned client used by request-only execution extensions. An explicit execution argument takes precedence.</summary>
+    public FetchlyClient? Client { get; set; }
+
     /// <summary>The absolute base URL. A relative route may instead use the client's base address.</summary>
     public string? BaseUrl { get; set; }
 
