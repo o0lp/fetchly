@@ -86,5 +86,8 @@ See [README development commands](../README.md#development-and-packaging).
 The test-project switch `FetchlyForceNetStandard=true` defaults to the 2.0 asset;
 combine it with `FetchlyNetStandardTarget=netstandard2.1` for the 2.1 asset.
 Both paths assert the actual loaded assembly's framework attribute.
+Forced-Standard test runs use separate output and intermediate directories per
+selected Standard asset, so switching between 2.0 and 2.1 does not reuse stale
+copy-local assemblies or build caches.
 Coverage is enforced for modern targets with no production exclusions.
 Local packing creates `.nupkg` and symbol packages but never publishes them.

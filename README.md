@@ -5,11 +5,17 @@
 [![CI](https://github.com/o0lp/fetchly/actions/workflows/ci.yml/badge.svg)](https://github.com/o0lp/fetchly/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/Fetchly.svg)](https://www.nuget.org/packages/Fetchly)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/o0lp/fetchly/blob/main/LICENSE)
+[![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/o0lp)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/greggismonb)
 
 HTTP request and response helpers for .NET API tests. Start with a `ServiceRequest`,
 execute it synchronously or asynchronously, and inspect the status, body, timing,
 headers, and optional typed data.
 Fetchly handles HTTP execution, not assertions or test-framework lifecycle.
+
+> **Support Fetchly.** Help fund maintenance and new API-testing features with a
+> [GitHub Sponsors subscription](https://github.com/sponsors/o0lp) or a one-off
+> [Buy Me a Coffee](https://buymeacoffee.com/greggismonb) contribution.
 
 ```csharp
 using Fetchly;
@@ -348,6 +354,10 @@ targets. Tests use MSTest, method-level parallelism, per-test Softly scopes, and
 Coverlet. CI requires line coverage strictly above 91% for each modern target;
 there are no production coverage exclusions. Both Standard assets are exercised
 on .NET 8, with a framework-attribute assertion confirming the selected asset.
+Forced-Standard runs isolate test outputs and intermediate caches under
+`bin/<configuration>/<selected-standard>/` and
+`obj/<configuration>/<selected-standard>/`. This prevents an earlier asset with
+the same file size and timestamp from being reused when switching targets.
 
 For a local feed, add the absolute `artifacts` directory as a package source in
 the consumer. This change produces `Fetchly` version `0.2.0`.
@@ -355,7 +365,7 @@ Packing validates the multi-target package but does not publish or release it.
 The tag-triggered publishing workflow requires separately configured NuGet trusted
 publishing, the `NUGET_USER` repository variable, and the `nuget` environment.
 
-## Support and versioning
+## Support, versioning and sponsorship
 
 Fetchly is MIT licensed. Report reproducible problems or feature requests through
 [GitHub issues](https://github.com/o0lp/fetchly/issues), omitting secrets and private
@@ -364,3 +374,6 @@ endpoints. Release changes are recorded in the
 Versioning follows SemVer; review migration notes while the package is pre-1.0.
 The 0.2.0 request-only APIs are additive: existing explicit-client execution
 continues to work with the same ownership and response semantics.
+
+To support ongoing development, [subscribe through GitHub Sponsors](https://github.com/sponsors/o0lp).
+One-off support is welcome through [Buy Me a Coffee](https://buymeacoffee.com/greggismonb).
