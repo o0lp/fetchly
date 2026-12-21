@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Fetchly/Fetchly.csproj" />
+  <Project Path="src/Fetchly.Tests/Fetchly.Tests.csproj" />
+</Solution>
