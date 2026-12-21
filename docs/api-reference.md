@@ -83,10 +83,13 @@ representative models.
 ## Development checks
 
 See [README development commands](../README.md#development-and-packaging).
-The 1.0.0 release preserves the 0.2.0 signatures, named parameters, overloads,
+The 1.0 candidate preserves the 0.2.0 signatures, named parameters, overloads,
 and behavior. Package validation compares to the published 0.2.0 package; the
 package consumer also exercises source calls and an already-compiled 0.2.0 caller.
 No application change is required to continue using its existing Fetchly client.
+Release remains blocked on a supported, verified .NET Framework 4.6.1 strategy;
+the Framework smoke test runs on the
+installed runtime and cannot establish behavior on a different runtime version.
 The test-project switch `FetchlyForceNetStandard=true` defaults to the 2.0 asset;
 combine it with `FetchlyNetStandardTarget=netstandard2.1` for the 2.1 asset.
 Both paths assert the actual loaded assembly's framework attribute.

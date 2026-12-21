@@ -1,11 +1,12 @@
 # Changelog
 
-## 1.0.0
+## 1.0.0-preview.1 (unreleased)
 
 - Preserve the 0.2.0 API and request, response, and ownership behavior.
 - Validate the packed API against the published 0.2.0 package and exercise
   installed-package consumers, including both Standard assets on .NET 8.
-- Document runtime support status and the unverified .NET Framework and Mono hosts.
+- Document runtime support status, a Framework 4.8-targeted smoke test on 4.8.1,
+  and the unresolved .NET Framework 4.6.1 and Mono limitations.
 
 ## 0.2.0
 

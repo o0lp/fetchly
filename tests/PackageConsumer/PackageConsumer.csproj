@@ -4,7 +4,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <ConsumerVersion Condition="'$(ConsumerVersion)' == ''">1.0.0</ConsumerVersion>
+    <ConsumerVersion Condition="'$(ConsumerVersion)' == ''">1.0.0-preview.1</ConsumerVersion>
     <ConsumerAsset Condition="'$(ConsumerAsset)' == ''">auto</ConsumerAsset>
   </PropertyGroup>
   <ItemGroup>

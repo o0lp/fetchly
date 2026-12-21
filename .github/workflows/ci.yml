@@ -52,6 +52,10 @@ jobs:
       - name: Verify installed package consumers
         shell: pwsh
         run: ./tests/PackageConsumer/verify.ps1 -PackageDirectory artifacts
+      - name: Verify .NET Framework consumer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/FrameworkConsumer/verify.ps1 -PackageDirectory artifacts
       - uses: actions/upload-artifact@v7
         if: always()
         with:

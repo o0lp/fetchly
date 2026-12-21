@@ -52,8 +52,13 @@ assertion library, dependency-injection container, or test framework.
 As of December 2026, .NET 8 and 9 are out of Microsoft support; .NET 10 and 11
 remain supported. See the [Microsoft support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core)
 for current dates. These target assets do not extend the runtime's support period.
-.NET Standard 2.0 is intended for compatible .NET Framework and Mono hosts, but
-those hosts have not been runtime-verified; the suite exercises Standard assets on .NET 8.
+.NET Standard 2.0 is intended for compatible .NET Framework and Mono hosts.
+An installed-package smoke test targeting .NET Framework 4.8 has run on a 4.8.1
+runtime; Mono and an actual 4.6.1 runtime have not been verified. A 4.6.1-targeted
+consumer restores but its build reports unsupported-target warnings from
+`System.Text.Json` 10 and transitive dependencies. Running that binary on 4.8.1
+does not verify 4.6.1. **Resolving 4.6.1 support is a 1.0 release blocker**;
+no dependency warnings are suppressed.
 Examples use modern C# syntax; adapt object/collection initializers for older
 compilers. Network tests require an accessible HTTP(S) service.
 
@@ -363,12 +368,16 @@ Forced-Standard runs isolate test outputs and intermediate caches under
 the same file size and timestamp from being reused when switching targets.
 
 For a local feed, add the absolute `artifacts` directory as a package source in
-the consumer. This change produces `Fetchly` version `1.0.0`.
+the consumer. This change produces the prerelease `Fetchly` version `1.0.0-preview.1`.
 Packing validates the package against the published 0.2.0 API baseline but does
 not publish or release it. Run the package-consumer checks with
 `pwsh tests/PackageConsumer/verify.ps1 -PackageDirectory artifacts`: these restore
 the packed package, exercise both Standard assets on .NET 8, and run a consumer
 compiled against 0.2.0 with the new assembly.
+On Windows, `pwsh tests/FrameworkConsumer/verify.ps1 -PackageDirectory artifacts`
+tests a .NET Framework 4.8-targeted installed-package consumer on the installed
+Framework runtime. Add `-Framework net461` to reproduce the dependency warnings;
+check the printed runtime release before interpreting the result.
 The tag-triggered publishing workflow requires separately configured NuGet trusted
 publishing, the `NUGET_USER` repository variable, and the `nuget` environment.
 
@@ -378,7 +387,7 @@ Fetchly is MIT licensed. Report reproducible problems or feature requests throug
 [GitHub issues](https://github.com/o0lp/fetchly/issues), omitting secrets and private
 endpoints. Release changes are recorded in the
 [changelog](https://github.com/o0lp/fetchly/blob/main/changelog.md).
-Versioning follows SemVer. The 1.0.0 contract preserves the 0.2.0 public API and
+Versioning follows SemVer. The 1.0 candidate preserves the 0.2.0 public API and
 behavior; see the migration and response guides for serializer and transport rules.
 
 To support ongoing development, [subscribe through GitHub Sponsors](https://github.com/sponsors/o0lp).
