@@ -277,8 +277,11 @@ The response body is buffered before execution returns; this is not a streaming 
 
 Typed service execution returns default data for other HTTP errors, empty bodies,
 or `text/html`, `text/plain`, and `application/pdf` media types. Malformed eligible
-JSON throws `JsonException`. JSON `null` also produces null data. For value types,
-default may be `0`, `false`, or another default value; always inspect the status too.
+JSON throws `JsonException`. With default converters, JSON `null` produces null data
+for reference and nullable value types, throws `JsonException` for non-nullable value
+types such as `int`, and yields a `JsonElement` with `ValueKind.Null` for `JsonElement`.
+When deserialization is skipped, value-type data may be `0`, `false`, or another
+default value; always inspect the status too.
 Use your own envelope DTO or `JsonElement` for nested/untyped response data.
 
 HTTP 4xx/5xx do not automatically throw. Transport failures, cancellation,
