@@ -36,7 +36,11 @@ jobs:
             if ($rate -le 0.91) { throw "$tfm line coverage $rate is not above 91%" }
           }
       - run: dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:CollectCoverage=false
+      - run: dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:FetchlyNetStandardTarget=netstandard2.1 -p:CollectCoverage=false
       - run: dotnet pack Fetchly.slnx -c Release -o artifacts
+      - name: Verify installed package consumers
+        shell: pwsh
+        run: ./tests/PackageConsumer/verify.ps1 -PackageDirectory artifacts
       - uses: actions/upload-artifact@v7
         with:
           name: packages

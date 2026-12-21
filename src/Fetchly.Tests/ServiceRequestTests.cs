@@ -237,6 +237,54 @@ public sealed class ServiceRequestTests
         scope.Log.ThrowIfFailed();
     }
 
+    [TestMethod]
+    public async Task RepeatedQueriesAndBodyPrecedenceRemainStable()
+    {
+        using var scope = TestLogs.BeginScope();
+        using var http = Client(async (message, token) =>
+        {
+            message.Method.IsEqualTo(HttpMethod.Get, "body does not change method");
+            message.RequestUri!.AbsoluteUri.IsEqualTo(
+                "https://example.test/items?old=%2F&tag=first&empty=&tag=x%20y&tag=%26%3D%2B#part", "query order and escaping");
+            (await message.Content!.ReadAsStringAsync(token)).IsEqualTo("last", "last body parameter wins");
+            return Reply(message, HttpStatusCode.OK, "{}");
+        });
+        var request = new ServiceRequest { Route = "https://example.test/items?old=%2F#part", DataObject = "fallback" };
+        request.QueryParams["tag"] = "first";
+        request.QueryParams["empty"] = null;
+        request.AddParameters([
+            new ServiceParameter { Name = "tag", Value = "x y", Type = ServiceParameterType.QueryString },
+            new ServiceParameter { Name = "tag", Value = "&=+", Type = ServiceParameterType.QueryString },
+            new ServiceParameter { Value = "first", Type = ServiceParameterType.RequestBody },
+            new ServiceParameter { Value = "last", Type = ServiceParameterType.RequestBody }
+        ]);
+        using var response = await request.ExecuteAsync(new FetchlyClient(http));
+        response.SentBody.IsEqualTo("last", "recorded body");
+        scope.Log.ThrowIfFailed();
+    }
+
+    [TestMethod]
+    public async Task ConfiguredTimeoutCancelsAndClientRemainsUsable()
+    {
+        using var scope = TestLogs.BeginScope();
+        var calls = 0;
+        using var http = Client(async (message, token) =>
+        {
+            if (Interlocked.Increment(ref calls) == 1)
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            }
+            return Reply(message, HttpStatusCode.OK, "{}");
+        });
+        http.Timeout = TimeSpan.FromMilliseconds(200);
+        var request = new ServiceRequest { Route = "https://example.test/" };
+        var client = new FetchlyClient(http);
+        await ((Func<Task>)(() => request.ExecuteAsync(client))).ThrowsExactlyAsync<TaskCanceledException>("timeout propagates");
+        using var response = await request.ExecuteAsync(client);
+        response.IsSuccessStatusCode.IsEqualTo(true, "client usable after timeout");
+        scope.Log.ThrowIfFailed();
+    }
+
     private static HttpClient Client(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send)
         => new(new StubHandler(send));
 

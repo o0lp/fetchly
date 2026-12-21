@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+- Preserve the 0.2.0 API and request, response, and ownership behavior.
+- Validate the packed API against the published 0.2.0 package and exercise
+  installed-package consumers, including both Standard assets on .NET 8.
+- Document runtime support status and the unverified .NET Framework and Mono hosts.
+
 ## 0.2.0
 
 - Add request-only `ExecuteAsync()` and `ExecuteAsync<T>()` extensions with a
