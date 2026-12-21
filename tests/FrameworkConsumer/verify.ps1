@@ -20,8 +20,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Could not add local package source' }
     dotnet restore $project --packages $packages --configfile $config "-p:TargetFramework=$Framework"
     if ($LASTEXITCODE -ne 0) { throw "Restore failed for $Framework" }
-    $expected = Join-Path $feed 'Fetchly.1.0.0-preview.1.nupkg'
-    $restored = Join-Path $packages 'fetchly/1.0.0-preview.1/fetchly.1.0.0-preview.1.nupkg'
+    $expected = Join-Path $feed 'Fetchly.1.0.0.nupkg'
+    $restored = Join-Path $packages 'fetchly/1.0.0/fetchly.1.0.0.nupkg'
     if ((Get-FileHash $expected).Hash -ne (Get-FileHash $restored).Hash) {
         throw 'Restored Fetchly package does not match the local package'
     }

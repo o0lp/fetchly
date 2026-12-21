@@ -30,10 +30,10 @@ try {
     dotnet nuget add source $feed --name local --configfile $config
     if ($LASTEXITCODE -ne 0) { throw 'Could not add local package source' }
     foreach ($asset in @('auto', 'netstandard2.0', 'netstandard2.1')) {
-        Build-Consumer '1.0.0-preview.1' $asset
+        Build-Consumer '1.0.0' $asset
         if ($asset -eq 'auto') {
-            $expected = Join-Path $feed 'Fetchly.1.0.0-preview.1.nupkg'
-            $restored = Join-Path $packages 'fetchly/1.0.0-preview.1/fetchly.1.0.0-preview.1.nupkg'
+            $expected = Join-Path $feed 'Fetchly.1.0.0.nupkg'
+            $restored = Join-Path $packages 'fetchly/1.0.0/fetchly.1.0.0.nupkg'
             if ((Get-FileHash $expected).Hash -ne (Get-FileHash $restored).Hash) {
                 throw 'Restored Fetchly package does not match the local package'
             }
@@ -50,7 +50,7 @@ try {
 
     Build-Consumer '0.2.0' 'auto'
     Run-Consumer '.NETCoreApp,Version=v8.0' 0
-    $newAssembly = Join-Path $packages 'fetchly/1.0.0-preview.1/lib/net8.0/Fetchly.dll'
+    $newAssembly = Join-Path $packages 'fetchly/1.0.0/lib/net8.0/Fetchly.dll'
     Copy-Item $newAssembly (Join-Path $PSScriptRoot 'bin/Release/net8.0/Fetchly.dll') -Force
     Run-Consumer '.NETCoreApp,Version=v8.0' 1
 }

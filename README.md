@@ -54,11 +54,12 @@ remain supported. See the [Microsoft support policy](https://dotnet.microsoft.co
 for current dates. These target assets do not extend the runtime's support period.
 .NET Standard 2.0 is intended for compatible .NET Framework and Mono hosts.
 An installed-package smoke test targeting .NET Framework 4.8 has run on a 4.8.1
-runtime; Mono and an actual 4.6.1 runtime have not been verified. A 4.6.1-targeted
-consumer restores but its build reports unsupported-target warnings from
-`System.Text.Json` 10 and transitive dependencies. Running that binary on 4.8.1
-does not verify 4.6.1. **Resolving 4.6.1 support is a 1.0 release blocker**;
-no dependency warnings are suppressed.
+runtime; Mono and other Framework runtimes have not been verified.
+**.NET Framework 4.6.1 is not supported.** NuGet may still select the Standard
+2.0 asset for a 4.6.1-targeted application, but `System.Text.Json` 10 and its
+transitive dependencies report that target as unsupported. These warnings are
+not suppressed. Microsoft recommends .NET Framework 4.7.2 or higher for
+[.NET Standard libraries](https://learn.microsoft.com/en-us/dotnet/standard/net-standard).
 Examples use modern C# syntax; adapt object/collection initializers for older
 compilers. Network tests require an accessible HTTP(S) service.
 
@@ -368,7 +369,7 @@ Forced-Standard runs isolate test outputs and intermediate caches under
 the same file size and timestamp from being reused when switching targets.
 
 For a local feed, add the absolute `artifacts` directory as a package source in
-the consumer. This change produces the prerelease `Fetchly` version `1.0.0-preview.1`.
+the consumer. This change produces `Fetchly` version `1.0.0`.
 Packing validates the package against the published 0.2.0 API baseline but does
 not publish or release it. Run the package-consumer checks with
 `pwsh tests/PackageConsumer/verify.ps1 -PackageDirectory artifacts`: these restore
@@ -387,8 +388,9 @@ Fetchly is MIT licensed. Report reproducible problems or feature requests throug
 [GitHub issues](https://github.com/o0lp/fetchly/issues), omitting secrets and private
 endpoints. Release changes are recorded in the
 [changelog](https://github.com/o0lp/fetchly/blob/main/changelog.md).
-Versioning follows SemVer. The 1.0 candidate preserves the 0.2.0 public API and
-behavior; see the migration and response guides for serializer and transport rules.
+Versioning follows SemVer. The 1.0 release preserves the 0.2.0 public API and
+behavior, but does not support .NET Framework 4.6.1; see the migration and
+response guides for serializer and transport rules.
 
 To support ongoing development, [subscribe through GitHub Sponsors](https://github.com/sponsors/o0lp).
 One-off support is welcome through [Buy Me a Coffee](https://buymeacoffee.com/greggismonb).
