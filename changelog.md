@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 (unreleased)
+
+- Preserve the 0.2.0 API and request, response, and ownership behavior.
+- Validate the packed API against the published 0.2.0 package and exercise
+  installed-package consumers, including both Standard assets on .NET 8.
+- .NET Framework 4.6.1 is unsupported; dependencies warn for that target.
+  A Framework 4.8-targeted smoke test ran on 4.8.1; Mono remains unverified.
+
 ## 0.2.0
 
 - Add request-only `ExecuteAsync()` and `ExecuteAsync<T>()` extensions with a

@@ -48,6 +48,14 @@ jobs:
         run: dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:CollectCoverage=false
       - name: Exercise .NET Standard 2.1 asset
         run: dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:FetchlyNetStandardTarget=netstandard2.1 -p:CollectCoverage=false
+      - run: dotnet pack src/Fetchly/Fetchly.csproj -c Release -o artifacts
+      - name: Verify installed package consumers
+        shell: pwsh
+        run: ./tests/PackageConsumer/verify.ps1 -PackageDirectory artifacts
+      - name: Verify .NET Framework consumer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/FrameworkConsumer/verify.ps1 -PackageDirectory artifacts
       - uses: actions/upload-artifact@v7
         if: always()
         with:
