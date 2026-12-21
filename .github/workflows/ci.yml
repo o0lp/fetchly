@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+      - run: dotnet restore Fetchly.slnx
+      - run: dotnet format Fetchly.slnx --verify-no-changes --no-restore
+      - run: dotnet build Fetchly.slnx -c Release --no-restore
+      - run: dotnet test Fetchly.slnx -c Release --no-build --logger trx --results-directory TestResults
+      - name: Require coverage strictly above 91 percent
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net8.0', 'net9.0', 'net10.0', 'net11.0')) {
+            $path = "src/Fetchly.Tests/coverage.$tfm.cobertura.xml"
+            [xml]$report = Get-Content -Raw $path
+            $rate = [double]::Parse($report.coverage.'line-rate', [System.Globalization.CultureInfo]::InvariantCulture)
+            if ($rate -le 0.91) { throw "$tfm line coverage $rate is not above 91%" }
+          }
+      - name: Exercise .NET Standard 2.0 asset
+        run: dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:CollectCoverage=false
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results-${{ matrix.os }}
+          path: |
+            TestResults/**
+            src/**/coverage.*.cobertura.xml
+          if-no-files-found: ignore
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+      - run: dotnet pack Fetchly.slnx -c Release -o artifacts
+      - name: Audit vulnerable and deprecated shipped dependencies
+        shell: bash
+        run: |
+          set -o pipefail
+          vulnerable=$(dotnet list src/Fetchly package --vulnerable --include-transitive 2>&1) || { echo "$vulnerable"; exit 1; }
+          echo "$vulnerable"
+          if echo "$vulnerable" | grep -qE 'has the following vulnerable|^error'; then exit 1; fi
+          deprecated=$(dotnet list src/Fetchly package --deprecated --include-transitive 2>&1) || { echo "$deprecated"; exit 1; }
+          echo "$deprecated"
+          if echo "$deprecated" | grep -qE 'has the following deprecated|^error'; then exit 1; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/*

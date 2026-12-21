@@ -1,0 +1,82 @@
+name: Publish
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: read
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+      - name: Verify exact tag and package version
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          version=$(grep -oPm1 '(?<=<Version>)[^<]+' Directory.Build.props)
+          [ "${GITHUB_REF_NAME#v}" = "$version" ]
+      - run: dotnet build Fetchly.slnx -c Release
+      - run: dotnet test Fetchly.slnx -c Release --no-build
+      - name: Require coverage strictly above 91 percent
+        shell: pwsh
+        run: |
+          foreach ($tfm in @('net8.0', 'net9.0', 'net10.0', 'net11.0')) {
+            [xml]$report = Get-Content -Raw "src/Fetchly.Tests/coverage.$tfm.cobertura.xml"
+            $rate = [double]::Parse($report.coverage.'line-rate', [System.Globalization.CultureInfo]::InvariantCulture)
+            if ($rate -le 0.91) { throw "$tfm line coverage $rate is not above 91%" }
+          }
+      - run: dotnet test src/Fetchly.Tests -c Release -f net8.0 -p:FetchlyForceNetStandard=true -p:CollectCoverage=false
+      - run: dotnet pack Fetchly.slnx -c Release -o artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: artifacts/*
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: artifacts
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: artifacts/*.nupkg
+      - name: Generate CycloneDX SBOM
+        run: |
+          dotnet tool install --global CycloneDX
+          dotnet-CycloneDX src/Fetchly/Fetchly.csproj -o sbom -fn Fetchly.sbom.json -F Json
+      - uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Push to NuGet
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+      - name: Attach packages and SBOM to GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" artifacts/* sbom/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" artifacts/* sbom/* --repo "$GITHUB_REPOSITORY" --generate-notes
+          fi

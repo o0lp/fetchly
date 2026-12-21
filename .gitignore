@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+**/coverage.*.cobertura.xml
+TestResults/
+artifacts/
+.vs/
