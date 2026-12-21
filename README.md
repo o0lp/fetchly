@@ -42,6 +42,45 @@ with `Uri.EscapeDataString` and construct the URI explicitly. Set redirects,
 timeouts and certificates on the caller's HTTP client/handler. Fetchly does not
 perform assertions; use Softly or another assertion library.
 
+### Service request workflow
+
+For tests that build requests from a base URL, route, parameters and a model:
+
+```csharp
+using var http = new HttpClient();
+var client = new FetchlyClient(http);
+var request = new ServiceRequest
+{
+    BaseUrl = "https://example.test/api/",
+    Route = "items",
+    Method = HttpMethod.Post,
+    DataObject = new { Name = "example" }
+};
+request.QueryParams["page"] = "1";
+request.Headers["X-Test"] = "value";
+request.AddParameters([
+    new ServiceParameter { Name = "filter", Value = "a&b", Type = ServiceParameterType.QueryString }
+]);
+using var result = await request.ExecuteAsync<Item>(client, cancellationToken);
+var status = result.Response.HttpStatusCode;
+var sentJson = result.Response.SentBody;
+var item = result.Data;
+```
+
+`ExecuteAsync(client)` returns a raw `ServiceResponse`, including HTML and error
+bodies. `ExecuteAsync<T>(client)` also deserializes nonempty JSON on successful
+or 409 responses; other HTTP errors and HTML, plain text, or PDF responses have
+default data. Invalid JSON throws rather than being silently ignored. Model
+property matching is case-insensitive by default; `JsonOptions` overrides the
+settings for both serialization and typed deserialization. An absolute route
+takes precedence over the base URL; query names and values are encoded and
+appended to existing query strings. Raw `Json` takes precedence over body
+parameters, which take precedence over `DataObject`. A string `DataObject` is
+sent verbatim. `FormParameters` sends URL-encoded fields and cannot be combined
+with a JSON body. Unlike the old form path, it does not force POST; set `Method`
+explicitly. Responses own their request and must be disposed.
+The mutable request object must not be modified while executing.
+
 ## Migration from the custom API helpers
 
 This is a manual migration map, not a claim that the consuming application has
@@ -54,15 +93,17 @@ been migrated:
 | `InitJsonApiClient`, `InitJsonServiceClient` | Configure `HttpClient` and create `FetchlyClient`; supply routes, serialization, timeout and headers explicitly. |
 | `GetAsync`, `PostAsync`, `PatchAsync`, `PutAsync`, `DeleteAsync` | Create `HttpRequestMessage` with the corresponding method and call `SendAsync`. |
 | `DeserializeResponseContent<T>` | `response.ReadJson<T>()`; unlike the old helper this is explicit and applies to any status, including 409. |
-| `Execute<T>`, `Execute`, `RunService<T>` | `SendAsync`, inspect `Content`/`Message`/status/elapsed, then optionally call `ReadJson<T>()`. |
-| `RunGenericResponseService` | Deserialize the application's own envelope DTO explicitly. |
-| `AddParameters` | Construct the URI, headers, JSON or `FormUrlEncodedContent` explicitly. |
+| `Execute<T>`, `Execute`, `RunService<T>` | `ServiceRequest.ExecuteAsync<T>(client)` or `ExecuteAsync(client)`; inspect `Data` and `Response` / raw response. |
+| `RunGenericResponseService` | `ExecuteAsync<T>` with the application's own envelope DTO, or `JsonElement` for an untyped envelope. |
+| `AddParameters` | `ServiceRequest.AddParameters` supports query and raw JSON body parameters; use `FormParameters` for forms. |
 | `SetFeatureFlagOverrideHeader` | Serialize the application's flags and add its chosen header to the request. |
 | `LogResponseDetails` | Application-owned logging; no automatic request/response logging is performed. |
 
 ServiceStack request DTO routing, ServiceStack serializers, the old automatic
 POST override for form/`UseHttpClient` requests, company-specific DTOs and
-observed-call recording are not provided. Explicitly select the correct method
+observed-call recording are not provided. `ServiceParameter` does not accept
+the old ignored `GetOrPost`, URL-segment or header parameter types; set headers
+directly and construct path segments explicitly. Explicitly select the correct method
 when migrating; redirects are controlled by the supplied handler. Result/null,
 error-deserialization, URL construction and logging behavior differ from the
 old helpers and require review at each call site.
