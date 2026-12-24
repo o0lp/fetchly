@@ -11,7 +11,7 @@
     <PackageReference Include="Fetchly" Version="$(ConsumerVersion)" GeneratePathProperty="true" Condition="'$(ConsumerAsset)' == 'auto'" />
     <PackageReference Include="Fetchly" Version="$(ConsumerVersion)" GeneratePathProperty="true" ExcludeAssets="compile;runtime" Condition="'$(ConsumerAsset)' != 'auto'" />
     <PackageReference Include="System.Text.Json" Version="10.0.16" Condition="'$(ConsumerAsset)' != 'auto'" />
-    <PackageReference Include="Softly" Version="0.4.0" />
+    <PackageReference Include="Softly" Version="0.5.0" />
     <Reference Include="Fetchly" HintPath="$(PkgFetchly)/lib/$(ConsumerAsset)/Fetchly.dll" Condition="'$(ConsumerAsset)' != 'auto'" />
   </ItemGroup>
 </Project>
