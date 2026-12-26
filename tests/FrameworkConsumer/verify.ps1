@@ -16,10 +16,20 @@ $config = Join-Path $scratch 'nuget.config'
 New-Item -ItemType Directory -Path $scratch | Out-Null
 
 try {
-    dotnet new nugetconfig --output $scratch
-    if ($LASTEXITCODE -ne 0) { throw 'Could not create NuGet configuration' }
-    dotnet nuget add source $feed --name local --configfile $config
-    if ($LASTEXITCODE -ne 0) { throw 'Could not add local package source' }
+    # NuGet.org may already have this version, so Fetchly is only ever restored from the local feed.
+    @"
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="$feed" />
+    <add key="nuget" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="local"><package pattern="Fetchly" /></packageSource>
+    <packageSource key="nuget"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
+</configuration>
+"@ | Set-Content $config
     dotnet restore $project --packages $packages --configfile $config "-p:TargetFramework=$Framework"
     if ($LASTEXITCODE -ne 0) { throw "Restore failed for $Framework" }
     $expected = Join-Path $feed "Fetchly.$current.nupkg"
