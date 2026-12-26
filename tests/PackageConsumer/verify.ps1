@@ -11,9 +11,13 @@ $project = Join-Path $PSScriptRoot 'PackageConsumer.csproj'
 $scratch = Join-Path ([System.IO.Path]::GetTempPath()) ("fetchly-consumer-" + [guid]::NewGuid())
 $packages = Join-Path $scratch 'packages'
 $config = Join-Path $scratch 'nuget.config'
-New-Item -ItemType Directory -Path $scratch | Out-Null
+$publishedScratch = Join-Path $scratch 'published'
+New-Item -ItemType Directory -Path $scratch, $publishedScratch | Out-Null
 
-function Build-Consumer([string] $version, [string] $asset) {
+function Build-Consumer([string] $version, [string] $asset, [switch] $FromNuGet) {
+    $root = if ($FromNuGet) { $publishedScratch } else { $scratch }
+    $packages = Join-Path $root 'packages'
+    $config = Join-Path $root 'nuget.config'
     dotnet restore $project --packages $packages --configfile $config "-p:ConsumerVersion=$version" "-p:ConsumerAsset=$asset"
     if ($LASTEXITCODE -ne 0) { throw "Consumer restore failed: $version $asset" }
     dotnet build $project -c Release --no-restore -t:Rebuild "-p:ConsumerVersion=$version" "-p:ConsumerAsset=$asset"
@@ -27,10 +31,22 @@ function Run-Consumer([string] $framework, [int] $major) {
 }
 
 try {
-    dotnet new nugetconfig --output $scratch
+    dotnet new nugetconfig --output $publishedScratch
     if ($LASTEXITCODE -ne 0) { throw 'Could not create NuGet configuration' }
-    dotnet nuget add source $feed --name local --configfile $config
-    if ($LASTEXITCODE -ne 0) { throw 'Could not add local package source' }
+    # NuGet.org may already have this version, so Fetchly is only ever restored from the local feed.
+    @"
+<configuration>
+  <packageSources>
+    <clear />
+    <add key="local" value="$feed" />
+    <add key="nuget" value="https://api.nuget.org/v3/index.json" />
+  </packageSources>
+  <packageSourceMapping>
+    <packageSource key="local"><package pattern="Fetchly" /></packageSource>
+    <packageSource key="nuget"><package pattern="*" /></packageSource>
+  </packageSourceMapping>
+</configuration>
+"@ | Set-Content $config
     foreach ($asset in @('auto', 'netstandard2.0', 'netstandard2.1')) {
         Build-Consumer $current $asset
         if ($asset -eq 'auto') {
@@ -51,8 +67,8 @@ try {
     }
 
     # Callers compiled against each published version must keep working when only the assembly is replaced.
-    foreach ($published in @('0.2.0', '1.0.0')) {
-        Build-Consumer $published 'auto'
+    foreach ($published in @('0.2.0', '1.0.0', '1.1.0')) {
+        Build-Consumer $published 'auto' -FromNuGet
         Run-Consumer '.NETCoreApp,Version=v8.0' ([version] $published).Major
         $newAssembly = Join-Path $packages "fetchly/$current/lib/net8.0/Fetchly.dll"
         $output = Join-Path $PSScriptRoot 'bin/Release/net8.0/Fetchly.dll'

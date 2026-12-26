@@ -10,6 +10,6 @@
   <ItemGroup>
     <Reference Include="System.Net.Http" />
     <PackageReference Include="Fetchly" Version="$(Version)" />
-    <PackageReference Include="Softly" Version="0.4.0" />
+    <PackageReference Include="Softly" Version="1.1.0" />
   </ItemGroup>
 </Project>

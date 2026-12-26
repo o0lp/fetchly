@@ -26,7 +26,7 @@
     <PackageReference Include="MSTest.TestAdapter" Version="4.5.3" />
     <PackageReference Include="MSTest.TestFramework" Version="4.5.3" />
     <PackageReference Include="coverlet.msbuild" Version="6.0.4" PrivateAssets="all" />
-    <PackageReference Include="Softly" Version="0.4.0" />
+    <PackageReference Include="Softly" Version="1.1.0" />
     <PackageReference Include="System.Text.Json" Version="10.0.16" Condition="'$(FetchlyForceNetStandard)' == 'true'" />
   </ItemGroup>
 </Project>
