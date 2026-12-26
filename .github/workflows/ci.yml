@@ -34,7 +34,7 @@ jobs:
       - run: dotnet restore Fetchly.slnx
       - run: dotnet format Fetchly.slnx --verify-no-changes --no-restore
       - run: dotnet build Fetchly.slnx -c Release --no-restore
-      - run: dotnet test Fetchly.slnx -c Release --no-build --logger trx --results-directory TestResults
+      - run: dotnet test Fetchly.slnx -c Release --no-build -m:1 --logger trx --results-directory TestResults
       - name: Require coverage strictly above 91 percent
         shell: pwsh
         run: |
