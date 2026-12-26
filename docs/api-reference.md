@@ -9,8 +9,11 @@ This map groups entry points by task; source links are repository-relative.
 
 | Type | Entry points and purpose |
 | --- | --- |
-| [ServiceRequest](../src/Fetchly/ServiceRequest.cs) | Mutable URL/method/body/header configuration, optional `Client`, `AddParameters`, existing explicit-client `ExecuteAsync` and `ExecuteAsync<T>`. |
+| [ServiceRequest](../src/Fetchly/ServiceRequest.cs) | Mutable URL/method/body/header configuration, `PathParams`, `Files`, `Timeout`, optional `Client`, `AddParameters`, existing explicit-client `ExecuteAsync` and `ExecuteAsync<T>`. |
 | [ServiceRequestExtensions](../src/Fetchly/ServiceRequestExtensions.cs) | Request-only `ExecuteAsync` / `ExecuteAsync<T>`, plus synchronous `Execute` / `Execute<T>` with request-only and explicit-client overloads. |
+| [ServiceRequestFile](../src/Fetchly/ServiceRequestFile.cs) | Reusable in-memory file part for `ServiceRequest.Files`. |
+| [ServiceRequestBuilderExtensions](../src/Fetchly/Extensions/ServiceRequestBuilderExtensions.cs) | Opt-in `Fetchly.Extensions`: `WithHeader`, `WithBearerToken`, `WithBasicAuth`, `WithQuery`, `WithPathParam`, `WithJsonBody`, `WithFormField`, `WithFile`, `WithTimeout`. |
+| [ServiceResponseExtensions](../src/Fetchly/Extensions/ServiceResponseExtensions.cs) | Opt-in `Fetchly.Extensions`: `ReadJson<T>`, `ReadBytes`, `GetHeader`, `EnsureSuccess`, `ToDiagnosticString`. |
 | [ServiceParameter](../src/Fetchly/ServiceParameter.cs) | Parameter `Name`, nullable `Value`, and `Type`; enum supports `QueryString` and `RequestBody`. |
 | [ServiceResponse](../src/Fetchly/ServiceResponse.cs) | Raw metadata, `SentBody`, filtered `ReadData<T>`, and response/request disposal. |
 | [ServiceResult&lt;T&gt;](../src/Fetchly/ServiceResult.cs) | Typed `Data` alongside `Response`; dispose once through the result. |
@@ -71,8 +74,7 @@ Review each service's error, null, serialization, route, and method semantics.
 The package does not provide ServiceStack DTO routing/serializers, legacy
 `GetOrPost` parameter semantics, URL-segment/header parameter enum values,
 company-specific DTOs, or automatic POST overrides. Forms preserve the selected
-method. Header parameters must move to `Headers`; path segments require explicit
-construction/escaping.
+method. Header parameters must move to `Headers`, and path segments to `PathParams`.
 
 Typed service execution reads only qualifying 2xx/409 bodies; low-level
 `ReadJson<T>` is deliberately explicit and status-independent. Neither path masks
@@ -83,9 +85,12 @@ representative models.
 ## Development checks
 
 See [README development commands](../README.md#development-and-packaging).
-The 1.0 release preserves the 0.2.0 signatures, named parameters, overloads,
-and behavior. Package validation compares to the published 0.2.0 package; the
-package consumer also exercises source calls and an already-compiled 0.2.0 caller.
+The 1.1 release preserves the 1.0.0 signatures, named parameters, overloads,
+and behavior. Package validation compares to the published 1.0.0 package; the
+package consumer also exercises source calls and already-compiled 0.2.0 and 1.0.0 callers.
+New methods on existing types are extensions in `Fetchly.Extensions`, because adding them
+to the types or the `Fetchly` namespace could change or break calls to a consumer's own
+extension methods.
 No application change is required to continue using its existing Fetchly client.
 .NET Framework 4.6.1 is unsupported even though NuGet can select the Standard
 2.0 asset. The Framework smoke test runs on the installed runtime and cannot

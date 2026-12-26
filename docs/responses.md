@@ -32,7 +32,7 @@ synchronous equivalent of `SendAsync()` for low-level messages.
 | `FinalUri` | Handler-provided final request URI, including redirects when available. |
 | `ExecutionTime` | Time through dispatch, body buffering, and string decoding; not JSON model parsing. |
 | `Headers` | Response headers; content headers are on the underlying message. |
-| `SentBody` | Original JSON/raw or encoded form body, null when absent. |
+| `SentBody` | Original JSON/raw or URL-encoded form body; null when absent or for a file upload. |
 | `RawResponse` | The underlying `FetchlyResponse`. |
 
 Use `response.RawResponse.Message.Content.Headers` for content headers.
@@ -56,7 +56,8 @@ arbitrary custom handler transformations.
 Media-type exclusions are case-insensitive. This is not a complete MIME allowlist:
 other types, including a missing Content-Type, attempt JSON deserialization when
 status and body qualify. Choose raw execution for arbitrary binary/download content;
-the library decodes bodies as strings, not streaming binary files.
+the library buffers and decodes bodies as strings, not streaming binary files.
+Use `ReadBytes()` from `Fetchly.Extensions` for the undecoded body.
 
 Default service-response JSON options match property names case-insensitively.
 `ServiceRequest.JsonOptions` replaces those defaults for typed execution.
@@ -81,6 +82,23 @@ Alternatively model the service's envelope in your application and call
 `ExecuteAsync<Envelope<Item>>()`. Fetchly does not supply company-specific wrapper
 DTOs. `dynamic` does not provide a Newtonsoft-style dynamic JSON object; prefer
 `JsonElement` or an explicit DTO.
+
+## Optional response helpers
+
+Import `Fetchly.Extensions` for these methods on `ServiceResponse`:
+
+| Method | Behavior |
+| --- | --- |
+| `ReadJson<T>(options)` | Deserializes whatever the status or media type; case-insensitive by default. Empty or malformed bodies throw `JsonException`. |
+| `ReadBytes()` | Copy of the undecoded buffered body. |
+| `GetHeader(name)` | Response or content header, values joined with a comma and space, or null. |
+| `EnsureSuccess()` | Returns the response on 2xx, otherwise throws `HttpRequestException` with method, redacted URL and status. |
+| `ToDiagnosticString(includeBodies)` | Request and response summary with headers. Bodies are off by default and cut at 4096 characters. |
+
+`EnsureSuccess` does not dispose the response, so keep it in a `using` declaration.
+Redaction matches header and query **names** such as `Authorization`, `Cookie`,
+`X-Api-Key`, `access_token`, and `sig`. User information and fragments are dropped
+from URLs. URL paths, bodies, and values under other names are not redacted.
 
 ## Low-level response differences
 
@@ -107,6 +125,6 @@ safe, repeatable endpoint to inspect the response first; do not blindly repeat
 non-idempotent operations. Inspect media type and raw body before assuming a DTO
 problem. Use a configured client's buffer limit to bound buffered response bytes.
 
-Fetchly logs nothing automatically and performs no redaction. Bodies, sent
+Fetchly logs nothing automatically, and only `ToDiagnosticString` and `EnsureSuccess` redact. Bodies, sent
 payloads, headers, cookies, and URLs may contain credentials or personal data.
 Redact application-owned diagnostics before logging or attaching them to reports.

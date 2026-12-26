@@ -285,6 +285,39 @@ public sealed class ServiceRequestTests
         scope.Log.ThrowIfFailed();
     }
 
+    [TestMethod]
+    [DataRow(null, "/items", "https://example.test/items")]
+    [DataRow(null, "/items?active=true", "https://example.test/items?active=true")]
+    [DataRow(null, "./items:search", "https://example.test/root/items:search")]
+    [DataRow("https://example.test/api", "/items", "https://example.test/api/items")]
+    [DataRow("https://example.test/api", "items:search?q=1", "https://example.test/api/items:search?q=1")]
+    [DataRow("https://example.test/api", "v1/items:search", "https://example.test/api/v1/items:search")]
+    [DataRow("https://example.test/api", "items?at=12:am", "https://example.test/api/items?at=12:am")]
+    public async Task RoutesResolveIdenticallyOnEveryPlatform(string? baseUrl, string route, string expected)
+    {
+        using var scope = TestLogs.BeginScope();
+        using var http = Client((message, _) => Task.FromResult(Reply(message, HttpStatusCode.OK, "{}")));
+        http.BaseAddress = new Uri("https://example.test/root/");
+        var request = new ServiceRequest { BaseUrl = baseUrl, Route = route };
+        using var response = await request.ExecuteAsync(new FetchlyClient(http));
+        response.FinalUri!.AbsoluteUri.IsEqualTo(expected, "resolved URL");
+        scope.Log.ThrowIfFailed();
+    }
+
+    [TestMethod]
+    [DataRow("https://example.test/", "localhost:5000/items")]
+    [DataRow("https://example.test/", "ftp://example.test/items")]
+    [DataRow(null, "custom:items")]
+    public async Task RoutesWithAnotherSchemeReachTheHandlerUnchanged(string? baseUrl, string route)
+    {
+        using var scope = TestLogs.BeginScope();
+        using var http = Client((message, _) => Task.FromResult(Reply(message, HttpStatusCode.OK, "{}")));
+        var request = new ServiceRequest { BaseUrl = baseUrl, Route = route };
+        using var response = await request.ExecuteAsync(new FetchlyClient(http));
+        response.FinalUri!.OriginalString.IsEqualTo(route, "not rewritten as a path");
+        scope.Log.ThrowIfFailed();
+    }
+
     private static HttpClient Client(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> send)
         => new(new StubHandler(send));
 

@@ -2,11 +2,11 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <PackageId>Fetchly</PackageId>
-    <Description>HTTP request and response helpers for API testing.</Description>
-    <PackageTags>http;api;testing;automation</PackageTags>
+    <Description>HTTP request and response helpers for .NET API tests: request-first sync and async execution, typed JSON, file uploads, path parameters, timeouts, and redacted diagnostics. Works with any test framework or assertion library.</Description>
+    <PackageTags>http;httpclient;rest;api;api-testing;integration-testing;testing;test-automation;automation;qa</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <WarningsAsErrors>$(WarningsAsErrors);1591</WarningsAsErrors>
-    <PackageValidationBaselineVersion>0.2.0</PackageValidationBaselineVersion>
+    <PackageValidationBaselineVersion>1.0.0</PackageValidationBaselineVersion>
   </PropertyGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0' or '$(TargetFramework)' == 'netstandard2.1'">
     <PackageReference Include="System.Text.Json" Version="10.0.16" />

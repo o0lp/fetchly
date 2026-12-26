@@ -8,14 +8,15 @@ namespace Fetchly;
 public sealed class ServiceResponse : IDisposable
 {
     private static readonly JsonSerializerOptions DefaultJsonOptions = new() { PropertyNameCaseInsensitive = true };
-    private readonly HttpRequestMessage _request;
 
     internal ServiceResponse(FetchlyResponse response, HttpRequestMessage request, string? sentBody)
     {
         RawResponse = response;
-        _request = request;
+        Request = request;
         SentBody = sentBody;
     }
+
+    internal HttpRequestMessage Request { get; }
 
     /// <summary>The underlying response.</summary>
     public FetchlyResponse RawResponse { get; }
@@ -31,7 +32,7 @@ public sealed class ServiceResponse : IDisposable
     public TimeSpan ExecutionTime => RawResponse.Elapsed;
     /// <summary>Response headers.</summary>
     public HttpResponseHeaders Headers => RawResponse.Headers;
-    /// <summary>The exact JSON or form body sent, or null when no body was sent.</summary>
+    /// <summary>The exact JSON or URL-encoded form body sent, or null for a file upload or when no body was sent.</summary>
     public string? SentBody { get; }
 
     /// <summary>Deserializes the body on success or HTTP 409, returning default for empty, HTML, plain text, or PDF content.</summary>
@@ -40,7 +41,7 @@ public sealed class ServiceResponse : IDisposable
     /// <returns>The response data or default when it is not applicable.</returns>
     public T? ReadData<T>(JsonSerializerOptions? options = null)
     {
-        var mediaType = RawResponse.Message.Content.Headers.ContentType?.MediaType;
+        var mediaType = RawResponse.Message.Content?.Headers.ContentType?.MediaType;
         if ((!IsSuccessStatusCode && HttpStatusCode != HttpStatusCode.Conflict)
             || string.IsNullOrWhiteSpace(Content)
             || string.Equals(mediaType, "text/html", StringComparison.OrdinalIgnoreCase)
@@ -56,6 +57,6 @@ public sealed class ServiceResponse : IDisposable
     public void Dispose()
     {
         RawResponse.Dispose();
-        _request.Dispose();
+        Request.Dispose();
     }
 }

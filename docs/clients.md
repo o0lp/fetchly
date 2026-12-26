@@ -99,7 +99,8 @@ using var response = await request.ExecuteAsync(timeout.Token);
 The token flows through the existing pipeline to `HttpClient.SendAsync`, which
 buffers response content. Modern .NET also passes it to decoded string reading;
 Standard uses the parameterless string-read API after cancellable buffering.
-Cancellation/timeout exceptions propagate. A canceled operation does not dispose
+For a limit on one request, set `ServiceRequest.Timeout` instead; its expiry carries an
+inner `TimeoutException`. Cancellation/timeout exceptions propagate. A canceled operation does not dispose
 the configured or shared client; subsequent requests can still use it.
 
 ## Synchronous and asynchronous execution

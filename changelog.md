@@ -1,6 +1,21 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.1.0 (unreleased)
+
+Everything here is additive. Code written or compiled against 1.0.0 keeps working.
+
+- Upload files as `multipart/form-data` with `ServiceRequest.Files` and `ServiceRequestFile`.
+- Fill `{name}` route placeholders with escaped values through `ServiceRequest.PathParams`.
+- Limit a single execution with `ServiceRequest.Timeout`; expiry has an inner `TimeoutException`.
+- Add the opt-in `Fetchly.Extensions` namespace: chainable request helpers, bearer and
+  basic authentication, `ReadJson`, `ReadBytes`, `GetHeader`, `EnsureSuccess`, and
+  `ToDiagnosticString` with sensitive values redacted by name.
+- Fix routes whose first segment contains a colon, such as `items:search`, losing `BaseUrl`.
+- Fix a `NullReferenceException` on .NET Framework when a custom handler returns no content.
+- Validate packages against the published 1.0.0 API and an already-compiled 1.0.0 caller.
+- Add recipes, a security policy, contributor and agent guides, and issue templates.
+
+## 1.0.0
 
 - Preserve the 0.2.0 API and request, response, and ownership behavior.
 - Validate the packed API against the published 0.2.0 package and exercise
