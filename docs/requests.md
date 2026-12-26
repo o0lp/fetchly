@@ -20,6 +20,8 @@ per test rather than sharing mutable request state between parallel tests.
 are removed before combining; put route-specific query text on `Route` or use
 query parameters. With an empty route, the base URL's query and fragment remain.
 Relative segments such as `..` are resolved by .NET URI rules.
+With `BaseUrl`, a first segment such as `items:search` is treated as a path. Without
+it, write `./items:search` so .NET does not read `items:` as a URI scheme.
 
 The `BaseUrl` path-append behavior differs from `HttpClient.BaseAddress`:
 without `BaseUrl`, a leading slash replaces the base-address path and a base
@@ -27,6 +29,21 @@ address without a trailing slash treats its final segment as a file.
 Use a trailing slash and relative route when keeping a configured client's path.
 The default shared client has no base address and cannot send a relative URI.
 There is no DTO-based route discovery.
+
+## Path parameters
+
+```csharp
+var request = new ServiceRequest { BaseUrl = "https://example.test/", Route = "users/{id}/orders/{order}" };
+request.PathParams["id"] = "a/b";
+request.PathParams["order"] = "7";
+// https://example.test/users/a%2Fb/orders/7
+```
+
+Values are escaped with `Uri.EscapeDataString`; names are case-sensitive. Every
+occurrence of a placeholder is replaced and `Route` itself is not modified.
+Execution throws `InvalidOperationException` when a name is not in the route, or a
+value is null, empty, `.` or `..`, because each would silently call a different URL.
+Placeholders without a matching entry are sent as escaped literal text.
 
 ## Query parameters
 
@@ -99,8 +116,27 @@ request.FormParameters["name"] = "a&b z";
 
 Form fields use `FormUrlEncodedContent`. A form combined with a selected JSON/raw
 body throws `InvalidOperationException`. Set a method yourself; the library
-does not force POST. Multipart/file uploads are available through the
-[low-level HttpRequestMessage path](api-reference.md), not a service-form builder.
+does not force POST.
+
+## File uploads
+
+```csharp
+var request = new ServiceRequest { Route = "https://example.test/documents", Method = HttpMethod.Post };
+request.FormParameters["title"] = "Report";
+request.Files.Add(new ServiceRequestFile("file", "report.pdf", File.ReadAllBytes("report.pdf"), "application/pdf"));
+```
+
+When `Files` has entries the request is sent as `multipart/form-data`: form fields
+first, then files in order. Content is held in memory so the request can be executed
+again. `SentBody` is null for uploads. Combining files with a JSON/raw body, or setting
+`Content-Type` yourself, throws `InvalidOperationException`. For streamed or other
+multipart formats use the [low-level HttpRequestMessage path](api-reference.md).
+
+## Timeouts
+
+`Timeout` limits one execution, including response buffering. The shorter of it and
+the client's own timeout applies. Expiry throws `TaskCanceledException` with an inner
+`TimeoutException`. Null, the default, leaves only the client's timeout.
 
 ## Headers and unsupported parameter types
 
@@ -115,6 +151,6 @@ exists. An inapplicable header throws; it is not silently discarded.
 Do not add content-only headers without a body.
 
 `ServiceParameterType` supports only `QueryString` and `RequestBody`. Headers
-belong in `Headers`, and path segments must be constructed/escaped explicitly.
+belong in `Headers`, and path segments in `PathParams`.
 Unknown parameter types throw `ArgumentOutOfRangeException`.
 Never put credentials in checked-in example bodies or query strings.

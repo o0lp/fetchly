@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Net.Http" />
-    <PackageReference Include="Fetchly" Version="1.0.0" />
+    <PackageReference Include="Fetchly" Version="$(Version)" />
     <PackageReference Include="Softly" Version="0.4.0" />
   </ItemGroup>
 </Project>

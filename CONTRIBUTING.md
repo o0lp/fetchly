@@ -1,0 +1,37 @@
+# Contributing to Fetchly
+
+Thanks for helping improve Fetchly.
+
+## Getting started
+
+1. Install the .NET 11 SDK, plus the .NET 8, 9 and 10 runtimes to run every test target.
+2. `dotnet build Fetchly.slnx -c Release` must finish with no warnings; warnings are errors.
+3. `dotnet test Fetchly.slnx -c Release` must pass with line coverage above 91%.
+4. `dotnet format Fetchly.slnx --verify-no-changes` must report nothing.
+
+The [README](README.md#development-and-packaging) lists the .NET Standard and
+installed-package checks that CI also runs.
+
+## Compatibility rules
+
+Fetchly follows SemVer and existing consumers must not break.
+
+- Do not remove or change public signatures, parameter names, defaults, or documented behavior.
+- Put new methods for existing types in `Fetchly.Extensions`, not on the type or in the
+  `Fetchly` namespace, where they could take over a consumer's own extension methods.
+- Do not add values to `ServiceParameterType` or dependencies to the modern .NET assets.
+- After a release, set `PackageValidationBaselineVersion` to it and add it to the
+  published versions in `tests/PackageConsumer/verify.ps1`.
+
+## Pull requests
+
+- Branch from `main`, keep the change focused, and add tests for new behavior.
+- Update the README, `docs/`, and `changelog.md` with any public change.
+- Never include credentials or private endpoints in tests, examples, or issues.
+
+## Releasing (maintainers)
+
+1. Set `<Version>` in `Directory.Build.props` and remove "(unreleased)" from its changelog heading.
+2. Merge to `main`, then push a matching `vX.Y.Z` tag.
+3. Approve the `nuget` environment. The workflow publishes the package, attests its
+   provenance, and attaches an SBOM to the GitHub release.

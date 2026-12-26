@@ -67,7 +67,7 @@ jobs:
           subject-path: artifacts/*.nupkg
       - name: Generate CycloneDX SBOM
         run: |
-          dotnet tool install --global CycloneDX
+          dotnet tool install --global CycloneDX --version 6.3.2
           dotnet-CycloneDX src/Fetchly/Fetchly.csproj -o sbom -fn Fetchly.sbom.json -F Json
       - uses: NuGet/login@v1
         id: nuget-login

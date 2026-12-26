@@ -10,6 +10,7 @@ Start with the [README](../README.md) for a feature overview.
 - [Getting started](getting-started.md): installation, first request, MSTest and Softly.
 - [Building requests](requests.md): route resolution, query strings, body precedence, forms, and headers.
 - [Clients and ownership](clients.md): default transport, configured clients, lifetime, cancellation, and parallelism.
+- [Recipes](recipes.md): authentication, uploads, setup calls, polling, and failure reports.
 - [Responses and errors](responses.md): metadata, typed JSON rules, exceptions, disposal, and safe diagnostics.
 - [API reference and migration](api-reference.md): public surface map and compatibility decisions.
 

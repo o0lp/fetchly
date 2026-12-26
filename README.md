@@ -71,6 +71,7 @@ expands this quick start:
 - [Getting started](https://github.com/o0lp/fetchly/blob/main/docs/getting-started.md): first request and a complete MSTest example.
 - [Building requests](https://github.com/o0lp/fetchly/blob/main/docs/requests.md): URLs, parameters, headers, JSON, and forms.
 - [Clients and ownership](https://github.com/o0lp/fetchly/blob/main/docs/clients.md): shared defaults, custom clients, cancellation, and parallel tests.
+- [Recipes](https://github.com/o0lp/fetchly/blob/main/docs/recipes.md): authentication, uploads, setup calls, polling, and failure reports.
 - [Responses and errors](https://github.com/o0lp/fetchly/blob/main/docs/responses.md): typed data, disposal, exceptions, and diagnostics.
 - [API reference and migration](https://github.com/o0lp/fetchly/blob/main/docs/api-reference.md): public entry points and migration decisions.
 
@@ -82,6 +83,8 @@ expands this quick start:
 | Keep full control of HTTP behavior | Optional caller-owned `HttpClient` through `FetchlyClient`. |
 | Inspect API errors as test results | HTTP 4xx/5xx remain responses, not automatically thrown exceptions. |
 | Inspect the actual sent body and final URL | `SentBody` and `FinalUri` on service responses. |
+| Upload files and fill route templates | `Files` and `PathParams`, with escaping handled for you. |
+| Report a failure without leaking tokens | `ToDiagnosticString()` redacts sensitive headers and query values by name. |
 | Use existing .NET messages | `FetchlyClient.SendAsync(HttpRequestMessage, ...)`. |
 | Keep tests framework-independent | Use Softly, another assertion library, or your framework's assertions. |
 
@@ -271,8 +274,49 @@ using var response = await request.ExecuteAsync();
 Forms use `application/x-www-form-urlencoded`, and cannot be combined with a JSON
 or raw body. Headers are applied to the request or its content as appropriate;
 `Content-Type` can override the default body's media type. A header that cannot
-be applied throws rather than being ignored. There is no automatic method override,
-URL-segment substitution, multipart builder, or implicit DTO route lookup.
+be applied throws rather than being ignored. There is no automatic method override
+or implicit DTO route lookup.
+
+### Path parameters, files, and timeouts
+
+```csharp
+var request = new ServiceRequest
+{
+    BaseUrl = "https://example.test/api/",
+    Route = "users/{id}/documents",
+    Method = HttpMethod.Post,
+    Timeout = TimeSpan.FromSeconds(10)
+};
+request.PathParams["id"] = "a/b"; // sent as a%2Fb
+request.FormParameters["title"] = "Report";
+request.Files.Add(new ServiceRequestFile("file", "report.pdf", pdfBytes, "application/pdf"));
+using var response = await request.ExecuteAsync();
+```
+
+Any file makes the request `multipart/form-data`. An expired `Timeout` throws
+`TaskCanceledException` with an inner `TimeoutException`, so it can be told apart
+from cancellation by the caller. These properties require Fetchly 1.1.
+
+### Optional chainable helpers
+
+Import `Fetchly.Extensions` to opt in to shorter setup and response helpers:
+
+```csharp
+using Fetchly;
+using Fetchly.Extensions;
+
+using var response = await new ServiceRequest { Route = "https://example.test/users/{id}" }
+    .WithPathParam("id", "42")
+    .WithBearerToken(token)
+    .WithTimeout(TimeSpan.FromSeconds(10))
+    .ExecuteAsync();
+
+response.EnsureSuccess(); // throws HttpRequestException on non-2xx
+Console.WriteLine(response.ToDiagnosticString());
+```
+
+They live in a separate namespace so upgrading cannot conflict with extension
+methods you already wrote. See the [recipes](https://github.com/o0lp/fetchly/blob/main/docs/recipes.md).
 
 ## Responses and failure behavior
 
@@ -340,7 +384,10 @@ media type, and throws for an empty or malformed JSON body.
 
 ## Diagnostics and sensitive data
 
-Fetchly performs no automatic logging or redaction. Avoid logging authorization,
+Fetchly performs no automatic logging or redaction. `ToDiagnosticString()` in
+`Fetchly.Extensions` builds a report on request: it redacts headers and query values
+with sensitive-looking names and leaves bodies out unless you ask for them. Redaction
+is by name, so review what your service puts elsewhere. Avoid logging authorization,
 cookies, raw bodies, or URLs containing tokens or personal data. `Content` and
 `SentBody` are raw decoded payloads. Application-owned loggers must redact them
 before writing or attaching them to test reports. `FinalUri` reflects the final
@@ -369,12 +416,12 @@ Forced-Standard runs isolate test outputs and intermediate caches under
 the same file size and timestamp from being reused when switching targets.
 
 For a local feed, add the absolute `artifacts` directory as a package source in
-the consumer. This change produces `Fetchly` version `1.0.0`.
-Packing validates the package against the published 0.2.0 API baseline but does
+the consumer. The package version is set in `Directory.Build.props`.
+Packing validates the package against the published 1.0.0 API baseline but does
 not publish or release it. Run the package-consumer checks with
 `pwsh tests/PackageConsumer/verify.ps1 -PackageDirectory artifacts`: these restore
 the packed package, exercise both Standard assets on .NET 8, and run a consumer
-compiled against 0.2.0 with the new assembly.
+compiled against 0.2.0 and then 1.0.0 with the new assembly.
 On Windows, `pwsh tests/FrameworkConsumer/verify.ps1 -PackageDirectory artifacts`
 tests a .NET Framework 4.8-targeted installed-package consumer on the installed
 Framework runtime. Add `-Framework net461` to reproduce the dependency warnings;
@@ -388,9 +435,11 @@ Fetchly is MIT licensed. Report reproducible problems or feature requests throug
 [GitHub issues](https://github.com/o0lp/fetchly/issues), omitting secrets and private
 endpoints. Release changes are recorded in the
 [changelog](https://github.com/o0lp/fetchly/blob/main/changelog.md).
-Versioning follows SemVer. The 1.0 release preserves the 0.2.0 public API and
-behavior, but does not support .NET Framework 4.6.1; see the migration and
+Versioning follows SemVer. 1.1 only adds to the 1.0 API; existing code compiles and
+runs unchanged. .NET Framework 4.6.1 is not supported; see the migration and
 response guides for serializer and transport rules.
+Report vulnerabilities through the [security policy](https://github.com/o0lp/fetchly/blob/main/SECURITY.md),
+and see [contributing](https://github.com/o0lp/fetchly/blob/main/CONTRIBUTING.md) to propose a change.
 
 To support ongoing development, [subscribe through GitHub Sponsors](https://github.com/sponsors/o0lp).
 One-off support is welcome through [Buy Me a Coffee](https://buymeacoffee.com/greggismonb).

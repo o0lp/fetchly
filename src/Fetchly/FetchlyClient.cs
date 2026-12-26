@@ -43,7 +43,8 @@ public sealed class FetchlyClient
 #if NET8_0_OR_GREATER
             var content = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
 #else
-            var content = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            // .NET Framework leaves Content null when a handler does not set it.
+            var content = response.Content is null ? string.Empty : await response.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
             timer.Stop();
             return new FetchlyResponse(response, content, timer.Elapsed);
