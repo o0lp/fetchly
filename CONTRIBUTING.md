@@ -25,6 +25,7 @@ Fetchly follows SemVer and existing consumers must not break.
 
 ## Pull requests
 
+- Planned work is in the [backlog](docs/BACKLOG.md). Add new work there before you build it.
 - Branch from `main`, keep the change focused, and add tests for new behavior.
 - Update the README, `docs/`, and `changelog.md` with any public change.
 - Never include credentials or private endpoints in tests, examples, or issues.
