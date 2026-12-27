@@ -34,3 +34,14 @@ Before finalizing every pull request, audit the README, `docs/`, `changelog.md`,
 these instructions against the implementation. Update what the change affects and fix
 stale text. Summarize the audit in the pull request description, including anything
 that could not be verified.
+
+## Website
+
+Fetchly has a website and a tile on o0lp.com, both in [o0lp/o0lp-site](https://github.com/o0lp/o0lp-site).
+They describe the latest release.
+
+- When you prepare a release, also open a pull request there with the new version, guides and
+  examples. Follow [its guide](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
+  Merge it when the packages are on nuget.org.
+- When another change makes something on the site wrong, fix it there the same way.
+- In every pull request here, say what the website needs, or that it needs nothing.
