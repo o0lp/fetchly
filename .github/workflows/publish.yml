@@ -41,6 +41,14 @@ jobs:
       - name: Verify installed package consumers
         shell: pwsh
         run: ./tests/PackageConsumer/verify.ps1 -PackageDirectory artifacts
+      - name: Audit shipped dependencies
+        shell: bash
+        run: |
+          for kind in vulnerable deprecated; do
+            result=$(dotnet list src/Fetchly package --"$kind" --include-transitive 2>&1) || { echo "$result"; exit 1; }
+            echo "$result"
+            if echo "$result" | grep -qE "has the following $kind|^error|Options '"; then exit 1; fi
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: packages

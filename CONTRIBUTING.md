@@ -34,6 +34,7 @@ Fetchly follows SemVer and existing consumers must not break.
 
 1. Set `<Version>` in `Directory.Build.props` and remove "(unreleased)" from its changelog heading.
 2. Merge to `main`, then push a matching `vX.Y.Z` tag.
-3. Approve the `nuget` environment. The workflow publishes the package, attests its
-   provenance, and attaches an SBOM to the GitHub release.
+3. The workflow tests and packs, and stops when a dependency of the package is vulnerable
+   or deprecated. Approve the `nuget` environment. It then publishes the package, attests
+   its provenance, and attaches an SBOM to the GitHub release.
 4. Update the website for the new version, as described in [Keep the sites in step](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
