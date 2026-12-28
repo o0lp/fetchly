@@ -6,6 +6,7 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 ## Packages and documentation
 
 - [ ] **Link the package to the website (Packaging).** The project address on nuget.org still goes to GitHub. Acceptance criteria: `PackageProjectUrl` is <https://fetchly.o0lp.com> and the README links to the site; both are in the next release, because nuget.org cannot change a published version.
+- [ ] **Audit dependencies in a release (Release).** Built on 2026-12-28: the release stops when a dependency of the package is vulnerable or deprecated. Before, only the checks of a pull request did that. Acceptance criteria: the step passed in the next release.
 
 ## Future ideas (not commitments)
 
@@ -13,4 +14,4 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 
 ## Suggested order
 
-1. **The website links,** together with the next release.
+1. **The website links,** together with the next release, which also shows that the audit works.
