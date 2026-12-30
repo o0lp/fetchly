@@ -2,7 +2,9 @@
 
 HTTP for API tests. A failed call becomes a bug report that you can paste into Jira, Azure Boards or a GitHub issue as it is.
 
-> **Not released yet.** The package will be `@o0lp/fetchly` on npm. Until then, build it from a copy of this repository: run `npm ci && npm pack` in `typescript`, and install the file that it makes.
+```shell
+npm install --save-dev @o0lp/fetchly
+```
 
 ```ts
 import { Client } from "@o0lp/fetchly";
