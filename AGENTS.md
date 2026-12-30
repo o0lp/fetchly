@@ -77,4 +77,11 @@ They describe the latest release.
   examples. Follow [its guide](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
   Merge it when the packages are on nuget.org.
 - When another change makes something on the site wrong, fix it there the same way.
-- In every pull request here, say what the website needs, or that it needs nothing.
+- **Keep the languages in sync.** The step-by-step guides at https://fetchly.o0lp.com/docs are written in
+  [packages/guides/fetchly](https://github.com/o0lp/o0lp-site/tree/main/packages/guides/fetchly) there. They show
+  each example in every programming language that the package can be installed in, and a dropdown switches
+  between them. A new or changed feature is a change to the package, the guides and the examples of all
+  those languages. If one can't have it, say so in the guide. Follow
+  [its rules](https://github.com/o0lp/o0lp-site/blob/main/packages/README.md#keep-the-languages-in-sync).
+- In every pull request here, review those guides for what you changed. Say which ones you reviewed, what the
+  website needs, or that it needs nothing.
