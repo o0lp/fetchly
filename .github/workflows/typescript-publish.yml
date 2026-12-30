@@ -36,4 +36,12 @@ jobs:
       - run: npm test
       - run: npm pack --pack-destination "$RUNNER_TEMP"
       - run: ./consumer.sh "$RUNNER_TEMP"/*.tgz
-      - run: npm publish "$RUNNER_TEMP"/*.tgz
+      # npm trusts a workflow only for a package that exists, so the first version is published from a computer.
+      - name: Publish, unless this version is on npm already
+        run: |
+          package=$(node -p 'const { name, version } = require("./package.json"); `${name}@${version}`')
+          if npm view "$package" version 2> /dev/null | grep -q .; then
+            echo "$package is on npm already."
+          else
+            npm publish "$RUNNER_TEMP"/*.tgz
+          fi
