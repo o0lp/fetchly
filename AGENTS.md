@@ -18,7 +18,7 @@ every language.
 
 ## Keeping the languages in sync
 
-Fetchly exists for C#, and for Python, TypeScript and Java in `python/`, `typescript/` and `java/`. Python and TypeScript are on PyPI and npm, Java isn't released yet.
+Fetchly exists for C#, and for Python, TypeScript and Java in `python/`, `typescript/` and `java/`.
 A user must get the same addresses, the same rules and the same bug report in each. Read
 [spec/README.md](spec/README.md) before you change how a request is built or what a report says in any of them.
 

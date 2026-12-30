@@ -2,8 +2,6 @@
 
 HTTP for API tests. A failed call becomes a bug report that you can paste into Jira, Azure Boards or a GitHub issue as it is.
 
-> **Not released yet.** The package will be `com.o0lp:fetchly` on Maven Central. Until then, build it from a copy of this repository: run `mvn install` in `java`.
-
 ```xml
 <dependency>
   <groupId>com.o0lp</groupId>
