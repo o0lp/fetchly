@@ -67,7 +67,7 @@ try {
     }
 
     # Callers compiled against each published version must keep working when only the assembly is replaced.
-    foreach ($published in @('0.2.0', '1.0.0', '1.1.0')) {
+    foreach ($published in @('0.2.0', '1.0.0', '1.1.0', '1.2.0')) {
         Build-Consumer $published 'auto' -FromNuGet
         Run-Consumer '.NETCoreApp,Version=v8.0' ([version] $published).Major
         $newAssembly = Join-Path $packages "fetchly/$current/lib/net8.0/Fetchly.dll"
