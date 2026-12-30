@@ -15,7 +15,7 @@ Asked for by the owner on 2026-12-30: the packages for the most used testing lan
 
 - [ ] **Fetchly for Python (Python).** Built on 2026-12-30: requests, uploads, asynchronous use, recording, and the bug report of 1.2.0. On PyPI as `o0lp-fetchly`, the owner's choice, because `fetchly` is taken. Acceptance criteria: it passes every case in `spec/` on Python 3.11 to 3.15; `pip install o0lp-fetchly` works from PyPI; the website has its guides.
 - [ ] **Fetchly for TypeScript and JavaScript (TypeScript).** On npm as `@o0lp/fetchly`, the owner's choice on 2026-12-30. Built that day in `typescript/`. Acceptance criteria: it passes every case in `spec/` on Node.js 22 to 26 and on Windows; `npm install @o0lp/fetchly` works; the website has its guides.
-- [ ] **Fetchly for Java (Java).** Acceptance criteria: it passes every case in `spec/`.
+- [ ] **Fetchly for Java (Java).** On Maven Central as `com.o0lp:fetchly`. Built on 2026-12-30 in `java/`. Acceptance criteria: it passes every case in `spec/` on Java 17, 21 and 25 and on Windows; a project gets it from Maven Central; the website has its guides.
 - [ ] **Bug reports for other HTTP clients (Python).** Many teams already use `requests` or `httpx`. Acceptance criteria: a response of either becomes the same report, and Fetchly still needs no other package.
 
 ## Future ideas (not commitments)

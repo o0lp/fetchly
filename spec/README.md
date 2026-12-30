@@ -13,17 +13,17 @@ Everything named `hidden` in `reports.json` is a secret, and must not be in the 
 
 ## What each language has
 
-| C# | Python | TypeScript |
-|---|---|---|
-| `ServiceRequest`, `ExecuteAsync`, `Execute` | `Client`, `AsyncClient`, and `get`, `post` and the others for a single call | `Client`, and `get`, `post` and the others for a single call |
-| `FetchlyClient` with an own `HttpClient` | `Client(transport=...)`. There is no `HttpClient` in Python, so Fetchly sends requests itself. | `new Client(url, { transport })`. Fetchly uses the HTTP client of Node.js, which knows proxies and certificates. |
-| `ReadJson<T>`, `ReadData<T>` | `json()`, `data()`, without types | `json<T>()`, `data<T>()`. The type is not checked. |
-| `EnsureSuccess`, `EnsureSuccessWithReport` | `ensure_success()`, always with the report | `ensureSuccess()`, always with the report |
-| `ToBugReport`, `ToCurl` | `to_bug_report()`, `to_curl()` | `toBugReport()`, `toCurl()` |
-| `ToDiagnosticString` | `str(response.exchange)`, with both bodies | `String(response.exchange)`, with both bodies |
-| `ExchangeRecorder.Start` | `record()`, which also returns a list | `record(run)`, which gives `run` the list, and `recordAll` for the setup of a test runner |
-| `WithBasicAuth`, `WithBearerToken` | `basic_auth()`. A bearer token is a header. | `basicAuth()`. A bearer token is a header. |
-| `Timeout`, `WithTimeout` | `timeout=`, 100 seconds by default, as in .NET | `timeout`, 100 seconds by default, in milliseconds |
+| C# | Python | TypeScript | Java |
+|---|---|---|---|
+| `ServiceRequest`, `ExecuteAsync`, `Execute` | `Client`, `AsyncClient`, and `get`, `post` and the others for a single call | `Client`, and `get`, `post` and the others for a single call | `Client`, with `get`, `post` and the others. `new Client()` is for a single call. |
+| `FetchlyClient` with an own `HttpClient` | `Client(transport=...)`. There is no `HttpClient` in Python, so Fetchly sends requests itself. | `new Client(url, { transport })`. Fetchly uses the HTTP client of Node.js, which knows proxies and certificates. | `it.transport(...)`. Fetchly uses the HTTP client of Java, which knows proxies and certificates, but not the text that a server sends beside the status. |
+| `ReadJson<T>`, `ReadData<T>` | `json()`, `data()`, without types | `json<T>()`, `data<T>()`. The type is not checked. | `json(type)`, `data(type)`, with the Jackson or Gson of the project |
+| `EnsureSuccess`, `EnsureSuccessWithReport` | `ensure_success()`, always with the report | `ensureSuccess()`, always with the report | `ensureSuccess()`, always with the report |
+| `ToBugReport`, `ToCurl` | `to_bug_report()`, `to_curl()` | `toBugReport()`, `toCurl()` | `toBugReport()`, `toCurl()` |
+| `ToDiagnosticString` | `str(response.exchange)`, with both bodies | `String(response.exchange)`, with both bodies | `response.exchange().toString()`, with both bodies |
+| `ExchangeRecorder.Start` | `record()`, which also returns a list | `record(run)`, which gives `run` the list, and `recordAll` for the setup of a test runner | `ExchangeRecorder.start()`, which can also call a function for each request |
+| `WithBasicAuth`, `WithBearerToken` | `basic_auth()`. A bearer token is a header. | `basicAuth()`. A bearer token is a header. | `Client.basicAuth()`. A bearer token is a header. |
+| `Timeout`, `WithTimeout` | `timeout=`, 100 seconds by default, as in .NET | `timeout`, 100 seconds by default, in milliseconds | `timeout`, 100 seconds by default, as a `Duration` |
 
 ## Rules that a file can't hold
 

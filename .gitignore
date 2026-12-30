@@ -17,3 +17,6 @@ python/dist/
 # TypeScript
 node_modules/
 typescript/dist/
+
+# Java
+java/target/

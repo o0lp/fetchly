@@ -25,7 +25,7 @@ Fetchly follows SemVer and existing consumers must not break.
 
 ## Other languages
 
-Fetchly for Python is in [`python/`](python), and for TypeScript in [`typescript/`](typescript). The cases in [`spec/`](spec) keep the languages the same, and
+Fetchly for Python is in [`python/`](python), for TypeScript in [`typescript/`](typescript), and for Java in [`java/`](java). The cases in [`spec/`](spec) keep the languages the same, and
 `SharedSpecTests` runs them for C#. [spec/README.md](spec/README.md) explains how to change something.
 
 ## Pull requests
@@ -51,3 +51,8 @@ through a trusted publisher and the `pypi` GitHub environment.
 The TypeScript package has its own version in `typescript/package.json`. Its [workflow](.github/workflows/typescript-publish.yml)
 runs on a `typescript-vX.Y.Z` tag that matches it, tests the packed package, and publishes it to npm as `@o0lp/fetchly`
 through a trusted publisher and the `npm` GitHub environment.
+
+The Java package has its own version in `java/pom.xml`. Its [workflow](.github/workflows/java-publish.yml)
+runs on a `java-vX.Y.Z` tag that matches it, tests and signs the finished package, and sends it to Maven Central as
+`com.o0lp:fetchly` with the secrets of the `maven-central` environment. A person then presses **Publish** at
+[central.sonatype.com](https://central.sonatype.com/publishing/deployments). A published version can never be changed.
