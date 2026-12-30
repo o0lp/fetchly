@@ -31,6 +31,9 @@ jobs:
           if [ "$GITHUB_REF_NAME" != "java-v$version" ]; then
             echo "Tag $GITHUB_REF_NAME does not match version $version in java/pom.xml"; exit 1
           fi
+      # The README is the page of the package.
+      - name: Check that the README doesn't say that the package isn't released
+        run: if grep -n "Not released yet" README.md; then exit 1; fi
       - run: mvn -B -ntp spotless:check package
       - run: ./consumer.sh target/fetchly-*[0-9].jar
       - run: mvn -B -ntp -Prelease -DskipTests deploy

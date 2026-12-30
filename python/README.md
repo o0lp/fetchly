@@ -2,7 +2,9 @@
 
 HTTP for API tests. A failed call becomes a bug report that you can paste into Jira, Azure Boards or a GitHub issue as it is.
 
-> **Not released yet.** The package will be `o0lp-fetchly` on PyPI. Until then, install it from a copy of this repository with `pip install ./python`.
+```shell
+pip install o0lp-fetchly
+```
 
 ```python
 import fetchly
