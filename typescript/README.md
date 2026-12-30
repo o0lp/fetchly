@@ -56,7 +56,7 @@ curl 'https://practice-automation.o0lp.com/api/todos' \
 - **Sent:** 2026-12-30 01:52:11 UTC
 ````
 
-Fetchly needs Node.js 22.21, 24.5 or later and no other package. It works from TypeScript and JavaScript, as an ES module, with every test runner. For TypeScript, also install `@types/node`.
+Fetchly needs Node.js 22.21, 24.5 or later and no other package. It works from TypeScript and JavaScript, with `import` and `require`, in every test runner. For TypeScript, also install `@types/node`.
 
 ## Send a request
 

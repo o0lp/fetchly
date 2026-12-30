@@ -21,12 +21,7 @@
   "license": "MIT",
   "author": "o0lp",
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
-  },
+  "exports": "./dist/index.js",
   "files": [
     "dist"
   ],
@@ -35,7 +30,7 @@
     "node": "^22.21 || >=24.5"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node scripts/build.mjs",
     "check": "prettier --check . && tsc",
     "test": "node --test \"test/*.test.ts\"",
     "prepack": "npm run build"
