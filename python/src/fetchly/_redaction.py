@@ -19,8 +19,9 @@ _SENSITIVE_FIELD = re.compile(
 )
 _QUERY_PAIR = re.compile(r"(?<=[?&])([^=&]*)=[^&]*")
 # The end of a value can be missing, because a long body is cut before it is masked.
+# A list or an object is masked as a whole.
 _JSON_PROPERTY = re.compile(
-    r'"([^"\\]*)"(\s*:\s*)(?:"(?:[^"\\]|\\.)*+(?:"|\\?\Z)|-?[0-9][0-9.eE+-]*)', re.DOTALL
+    r'"([^"\\]*)"(\s*:\s*)(?:"(?:[^"\\]|\\.)*+(?:"|\\?\Z)|-?[0-9][0-9.eE+-]*|([\[{]))', re.DOTALL
 )
 _FORM_PAIR = re.compile(r'(?:^|(?<=&))([^=&\s{}<>"]+)=[^&\s]*')
 
@@ -56,9 +57,34 @@ def mask_header(name: str, value: str) -> str:
 
 def mask_body(body: str) -> str:
     """Masks JSON properties and form fields by name."""
-    body = _JSON_PROPERTY.sub(
-        lambda match: f'"{match[1]}"{match[2]}"{MASK}"' if is_sensitive_field(match[1]) else match[0], body
-    )
+    body = _mask_json(body)
     return _FORM_PAIR.sub(
         lambda match: f"{match[1]}={MASK}" if is_sensitive_field(unquote(match[1])) else match[0], body
     )
+
+
+def _mask_json(body: str) -> str:
+    parts: list[str] = []
+    position = 0
+    for match in _JSON_PROPERTY.finditer(body):
+        if match.start() < position or not is_sensitive_field(match[1]):
+            continue
+        parts += [body[position : match.end(2)], f'"{MASK}"']
+        position = _end_of_nested(body, match.start(3)) if match[3] else match.end()
+    return "".join([*parts, body[position:]])
+
+
+_TEXT_OR_BRACKET = re.compile(r'"(?:[^"\\]|\\.)*+(?:"|\\?\Z)|[\[\]{}]', re.DOTALL)
+
+
+def _end_of_nested(body: str, start: int) -> int:
+    """Finds the bracket that closes the one at the start, or the end of the body when it was cut."""
+    depth = 0
+    for match in _TEXT_OR_BRACKET.finditer(body, start):
+        if match[0] in ("[", "{"):
+            depth += 1
+        elif match[0] in ("]", "}"):
+            depth -= 1
+            if depth == 0:
+                return match.end()
+    return len(body)
