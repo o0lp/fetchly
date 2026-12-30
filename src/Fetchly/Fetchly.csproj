@@ -2,8 +2,8 @@
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <PackageId>Fetchly</PackageId>
-    <Description>HTTP request and response helpers for .NET API tests: request-first sync and async execution, typed JSON, file uploads, path parameters, timeouts, and redacted diagnostics. Works with any test framework or assertion library.</Description>
-    <PackageTags>http;httpclient;rest;api;api-testing;integration-testing;testing;test-automation;automation;qa</PackageTags>
+    <Description>HTTP helpers for .NET API tests, with failures you can paste into a bug tracker as they are: request, response, and a curl command, secrets masked. Request-first sync and async execution, typed JSON, file uploads, path parameters, and timeouts. Works with any test framework or assertion library.</Description>
+    <PackageTags>http;httpclient;rest;api;api-testing;integration-testing;testing;test-automation;automation;qa;bug-report;curl</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <WarningsAsErrors>$(WarningsAsErrors);1591</WarningsAsErrors>
     <PackageValidationBaselineVersion>1.1.0</PackageValidationBaselineVersion>

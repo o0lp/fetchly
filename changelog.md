@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 (unreleased)
+
+Everything here is additive. Code written or compiled against 1.1.0 keeps working.
+
+- Add `ToBugReport()`: a failed call as a finished bug report, with the expected and actual results,
+  both bodies, and a `curl` command. It can be pasted into a bug tracker without editing.
+- Add `EnsureSuccessWithReport()` for setup calls, and `ToCurl()`.
+- Add `Fetchly.Diagnostics.ExchangeRecorder`, which gives a test each request that it sent, also one
+  without a response. Nothing is recorded unless a test asks for it.
+- Mask sensitive JSON properties and form fields by name in these reports, besides headers and query values.
+  A list or an object under such a name is masked as a whole.
+- Link the package to its website, <https://fetchly.o0lp.com>.
+
 ## 1.1.0 (2026-12-26)
 
 Everything here is additive. Code written or compiled against 1.0.0 keeps working.

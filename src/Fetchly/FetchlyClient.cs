@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Fetchly.Diagnostics;
 
 namespace Fetchly;
 
@@ -36,6 +37,59 @@ public sealed class FetchlyClient
         }
 #endif
 
+        if (!ExchangeRecorder.IsActive)
+        {
+            return await SendWithoutRecordingAsync(request, cancellationToken).ConfigureAwait(false);
+        }
+
+        // Only content that is already in memory can be read without changing what is sent.
+        var body = request.Content is StringContent or FormUrlEncodedContent ? await ReadAsync(request.Content).ConfigureAwait(false) : null;
+        var snapshot = new RequestSnapshot(request.Method, Resolve(request.RequestUri), body);
+        var timer = Stopwatch.StartNew();
+        FetchlyResponse response;
+        try
+        {
+            response = await SendWithoutRecordingAsync(request, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            ExchangeRecorder.Record(snapshot, request, null, null, timer.Elapsed, exception);
+            throw;
+        }
+        Record(snapshot, request, response);
+        return response;
+    }
+
+#if NET8_0_OR_GREATER
+    private static Task<string> ReadAsync(HttpContent content) => content.ReadAsStringAsync(CancellationToken.None);
+#else
+    private static Task<string> ReadAsync(HttpContent content) => content.ReadAsStringAsync();
+#endif
+
+    internal static void Record(RequestSnapshot snapshot, HttpRequestMessage request, FetchlyResponse response)
+    {
+        try
+        {
+            ExchangeRecorder.Record(snapshot, request, response.Message, response.Content, response.Elapsed, null);
+        }
+        catch
+        {
+            response.Dispose();
+            throw;
+        }
+    }
+
+    internal string? Resolve(Uri? address)
+    {
+        if (_client.BaseAddress is not { } root || address is { IsAbsoluteUri: true })
+        {
+            return address?.OriginalString;
+        }
+        return address is null ? root.AbsoluteUri : Uri.TryCreate(root, address, out var resolved) ? resolved.AbsoluteUri : address.OriginalString;
+    }
+
+    internal async Task<FetchlyResponse> SendWithoutRecordingAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
         var timer = Stopwatch.StartNew();
         var response = await _client.SendAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken).ConfigureAwait(false);
         try

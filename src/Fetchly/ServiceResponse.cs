@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using Fetchly.Diagnostics;
 
 namespace Fetchly;
 
@@ -9,14 +10,17 @@ public sealed class ServiceResponse : IDisposable
 {
     private static readonly JsonSerializerOptions DefaultJsonOptions = new() { PropertyNameCaseInsensitive = true };
 
-    internal ServiceResponse(FetchlyResponse response, HttpRequestMessage request, string? sentBody)
+    internal ServiceResponse(FetchlyResponse response, HttpRequestMessage request, RequestSnapshot snapshot)
     {
         RawResponse = response;
         Request = request;
-        SentBody = sentBody;
+        Snapshot = snapshot;
+        SentBody = snapshot.Body;
     }
 
     internal HttpRequestMessage Request { get; }
+
+    internal RequestSnapshot Snapshot { get; }
 
     /// <summary>The underlying response.</summary>
     public FetchlyResponse RawResponse { get; }

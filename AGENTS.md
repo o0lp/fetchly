@@ -13,6 +13,7 @@ package from outside the solution.
 - Use `ConfigureAwait(false)` on every library await; the synchronous API blocks on the same pipeline.
 - Document every public member with XML comments; a missing one fails the build.
 - Tests use MSTest with a Softly scope per test, ending in `scope.Log.ThrowIfFailed()`. Use a stub handler, not the network.
+- A bug report is pasted without editing. Everything in `Fetchly.Diagnostics` is masked when it is created, and recording is opt-in. See [docs/bug-reports.md](docs/bug-reports.md).
 
 ## Checks before finishing
 

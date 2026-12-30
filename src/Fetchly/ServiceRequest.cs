@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using Fetchly.Diagnostics;
 
 namespace Fetchly;
 
@@ -100,20 +102,24 @@ public sealed class ServiceRequest
 #endif
 
         var (message, sentBody) = CreateMessage();
+        var snapshot = new RequestSnapshot(message.Method, client.Resolve(message.RequestUri), sentBody)
+        {
+            Fields = Files.Count > 0 ? [.. FormParameters] : [],
+            Files = [.. Files]
+        };
+        var timer = Stopwatch.StartNew();
         try
         {
             if (FormParameters.Count > 0 && message.Content is FormUrlEncodedContent)
             {
 #if NET8_0_OR_GREATER
-                sentBody = await message.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                snapshot.Body = await message.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
 #else
-                sentBody = await message.Content.ReadAsStringAsync().ConfigureAwait(false);
+                snapshot.Body = await message.Content.ReadAsStringAsync().ConfigureAwait(false);
 #endif
             }
-            var response = Timeout is { } timeout
-                ? await SendWithTimeoutAsync(client, message, timeout, cancellationToken).ConfigureAwait(false)
-                : await client.SendAsync(message, cancellationToken).ConfigureAwait(false);
-            return new ServiceResponse(response, message, sentBody);
+            var response = await SendAsync(client, message, snapshot, timer, cancellationToken).ConfigureAwait(false);
+            return new ServiceResponse(response, message, snapshot);
         }
         catch
         {
@@ -142,13 +148,31 @@ public sealed class ServiceRequest
         }
     }
 
+    private async Task<FetchlyResponse> SendAsync(FetchlyClient client, HttpRequestMessage message, RequestSnapshot snapshot, Stopwatch timer, CancellationToken cancellationToken)
+    {
+        FetchlyResponse response;
+        try
+        {
+            response = Timeout is { } timeout
+                ? await SendWithTimeoutAsync(client, message, timeout, cancellationToken).ConfigureAwait(false)
+                : await client.SendWithoutRecordingAsync(message, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            ExchangeRecorder.Record(snapshot, message, null, null, timer.Elapsed, exception);
+            throw;
+        }
+        FetchlyClient.Record(snapshot, message, response);
+        return response;
+    }
+
     private static async Task<FetchlyResponse> SendWithTimeoutAsync(FetchlyClient client, HttpRequestMessage message, TimeSpan timeout, CancellationToken cancellationToken)
     {
         using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         source.CancelAfter(timeout);
         try
         {
-            return await client.SendAsync(message, source.Token).ConfigureAwait(false);
+            return await client.SendWithoutRecordingAsync(message, source.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException exception) when (source.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
