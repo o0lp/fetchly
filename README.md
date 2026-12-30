@@ -13,6 +13,10 @@ execute it synchronously or asynchronously, and inspect the status, body, timing
 headers, and optional typed data.
 Fetchly handles HTTP execution, not assertions or test-framework lifecycle.
 
+Also for [Python](https://github.com/o0lp/fetchly/tree/main/python) (`pip install o0lp-fetchly`) and
+[TypeScript](https://github.com/o0lp/fetchly/tree/main/typescript) (`npm install --save-dev @o0lp/fetchly`),
+with the same rules and the same bug report. This page is about .NET.
+
 > **Support Fetchly.** Help fund maintenance and new API-testing features with a
 > [GitHub Sponsors subscription](https://github.com/sponsors/o0lp) or a one-off
 > [Buy Me a Coffee](https://buymeacoffee.com/greggismonb) contribution.
