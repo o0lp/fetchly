@@ -486,7 +486,7 @@ Fetchly is MIT licensed. Report reproducible problems or feature requests throug
 [GitHub issues](https://github.com/o0lp/fetchly/issues), omitting secrets and private
 endpoints. Release changes are recorded in the
 [changelog](https://github.com/o0lp/fetchly/blob/main/changelog.md).
-Versioning follows SemVer. 1.1 only adds to the 1.0 API; existing code compiles and
+Versioning follows SemVer. 1.2 only adds to the 1.1 API; existing code compiles and
 runs unchanged. .NET Framework 4.6.1 is not supported; see the migration and
 response guides for serializer and transport rules.
 Report vulnerabilities through the [security policy](https://github.com/o0lp/fetchly/blob/main/SECURITY.md),

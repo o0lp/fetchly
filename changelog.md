@@ -10,6 +10,7 @@ Everything here is additive. Code written or compiled against 1.1.0 keeps workin
 - Add `Fetchly.Diagnostics.ExchangeRecorder`, which gives a test each request that it sent, also one
   without a response. Nothing is recorded unless a test asks for it.
 - Mask sensitive JSON properties and form fields by name in these reports, besides headers and query values.
+  A list or an object under such a name is masked as a whole.
 - Link the package to its website, <https://fetchly.o0lp.com>.
 
 ## 1.1.0 (2026-12-26)
