@@ -92,7 +92,8 @@ requests into the bug report of a failed test. No code is needed there.
 ## What is masked
 
 Values are masked by **name**: headers such as `Authorization`, `Cookie`, and `X-Api-Key`, query values,
-JSON properties, and form fields such as `password`, `access_token`, and `clientSecret`. User information in an
+JSON properties, and form fields such as `password`, `access_token`, and `clientSecret`. A list or an object under such a
+name is masked as a whole. User information in an
 address is left out.
 
 Not masked are URL paths, secrets under another name, and personal data. Masking is a safety net, so use test

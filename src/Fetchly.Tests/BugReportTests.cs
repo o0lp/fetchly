@@ -87,6 +87,21 @@ public sealed class BugReportTests
     }
 
     [TestMethod]
+    [DataRow("""{"tokens":["a","b]"],"id":1}""", """{"tokens":"[REDACTED]","id":1}""")]
+    [DataRow("""{"password":{"value":"x","old":[{"value":"y\"}"}]},"id":1}""", """{"password":"[REDACTED]","id":1}""")]
+    [DataRow("""{"user":{"secret" : [1, 2],"name":"n"}}""", """{"user":{"secret" : "[REDACTED]","name":"n"}}""")]
+    [DataRow("""[{"token":"a","items":[1]},{"token":["b"]}]""", """[{"token":"[REDACTED]","items":[1]},{"token":"[REDACTED]"}]""")]
+    [DataRow("""{"id":1,"credentials":{"user":"a","pin":"12""", """{"id":1,"credentials":"[REDACTED]""")]
+    [DataRow("""{"token":null,"token_required":true}""", """{"token":null,"token_required":true}""")]
+    public async Task ASensitiveListOrObjectIsMaskedAsAWhole(string body, string expected)
+    {
+        using var scope = TestLogs.BeginScope();
+        using var response = await Execute(new ServiceRequest { Route = "https://shop.test/" }, _ => Reply(HttpStatusCode.OK, body, "application/json"));
+        response.ToBugReport().ContainsText("\n\n" + expected, body);
+        scope.Log.ThrowIfFailed();
+    }
+
+    [TestMethod]
     public async Task AFailedSetupCallThrowsTheReport()
     {
         using var scope = TestLogs.BeginScope();

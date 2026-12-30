@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Fetchly.Diagnostics;
@@ -13,8 +14,9 @@ internal static class Redaction
     // Bodies have fields such as "author" and "code" that a report needs, so fewer names count there.
     private static readonly Regex SensitiveField = new("token|secret|password|passwd|pwd|credential|api[_-]?key|private[_-]?key|authorization|cookie|^(jwt|pw|session[_-]?id|cvv|cvc)$", Flags);
 
-    // The end of a value can be missing, because a long body is cut before it is masked.
-    private static readonly Regex JsonProperty = new("\"(?<name>[^\"\\\\]*)\"(?<colon>\\s*:\\s*)(?<value>\"(?:[^\"\\\\]|\\\\.)*(?:\"|\\\\?$)|-?[0-9][0-9.eE+-]*)", RegexOptions.CultureInvariant);
+    // The end of a value can be missing, because a long body is cut before it is masked. A list or an object is masked as a whole:
+    // up to the bracket that closes it, or to the end of the body when there is none.
+    private static readonly Regex JsonProperty = new("\"(?<name>[^\"\\\\]*)\"(?<colon>\\s*:\\s*)(?<value>\"(?:[^\"\\\\]|\\\\.)*(?:\"|\\\\?$)|-?[0-9][0-9.eE+-]*|(?<nested>[\\[{]))", RegexOptions.CultureInvariant);
     private static readonly Regex FormPair = new("(?<=^|&)(?<name>[^=&\\s{}<>\"]+)=[^&\\s]*", RegexOptions.CultureInvariant);
 
     public static bool IsSensitive(string name) => SensitiveName.IsMatch(name);
@@ -44,12 +46,56 @@ internal static class Redaction
 
     public static string Body(string body)
     {
-        body = JsonProperty.Replace(body, match => IsSensitiveField(match.Groups["name"].Value)
-            ? "\"" + match.Groups["name"].Value + "\"" + match.Groups["colon"].Value + "\"" + Mask + "\""
-            : match.Value);
+        body = Json(body);
         return FormPair.Replace(body, match => IsSensitiveField(Uri.UnescapeDataString(match.Groups["name"].Value))
             ? match.Groups["name"].Value + "=" + Mask
             : match.Value);
+    }
+
+    private static string Json(string body)
+    {
+        var text = new StringBuilder();
+        var position = 0;
+        for (var match = JsonProperty.Match(body); match.Success; match = JsonProperty.Match(body, match.Index + match.Length))
+        {
+            if (match.Index < position || !IsSensitiveField(match.Groups["name"].Value))
+            {
+                continue;
+            }
+            var value = match.Groups["value"];
+            text.Append(body, position, value.Index - position).Append('"').Append(Mask).Append('"');
+            position = match.Groups["nested"].Success ? EndOfNested(body, value.Index) : value.Index + value.Length;
+        }
+        return text.Append(body, position, body.Length - position).ToString();
+    }
+
+    private static int EndOfNested(string body, int start)
+    {
+        var depth = 0;
+        var isText = false;
+        for (var index = start; index < body.Length; index++)
+        {
+            var character = body[index];
+            if (isText)
+            {
+                // The character after a backslash never ends the text.
+                index += character == '\\' ? 1 : 0;
+                isText = character != '"';
+            }
+            else if (character == '"')
+            {
+                isText = true;
+            }
+            else if (character is '[' or '{')
+            {
+                depth++;
+            }
+            else if (character is ']' or '}' && --depth == 0)
+            {
+                return index + 1;
+            }
+        }
+        return body.Length;
     }
 
     private static string Query(string address)
