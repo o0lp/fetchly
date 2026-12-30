@@ -421,6 +421,17 @@ test("a recording has every request of its own test", async () => {
     assert.deepEqual(outer, ["https://shop.test/one", "https://shop.test/three"]);
 });
 
+test("a setup can record everything outside of record", async () => {
+    const client = stub();
+    const seen: string[] = [];
+    const stop = fetchly.recordAll(({ address }) => seen.push(address));
+    await client.get("one");
+    await record(() => client.get("two"));
+    stop();
+    await client.get("three");
+    assert.deepEqual(seen, ["https://shop.test/one"]);
+});
+
 test("a stub that never answers ends in time", async () => {
     const client = new Client("https://shop.test", { transport: () => new Promise(() => {}) });
     await assert.rejects(client.get("", { timeout: 20 }), RequestTimeoutError);

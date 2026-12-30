@@ -18,7 +18,7 @@ import {
 import { maskAddress } from "./redaction.ts";
 import { networkTransport, type Reply, type Request, type Tls, type Transport } from "./transport.ts";
 
-export { Exchange, record } from "./exchange.ts";
+export { Exchange, record, recordAll } from "./exchange.ts";
 export type { Pairs, Reply, Request, Tls, Transport, Value, Values };
 
 const METHOD_OR_HEADER = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;

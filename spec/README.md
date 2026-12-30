@@ -21,7 +21,7 @@ Everything named `hidden` in `reports.json` is a secret, and must not be in the 
 | `EnsureSuccess`, `EnsureSuccessWithReport` | `ensure_success()`, always with the report | `ensureSuccess()`, always with the report |
 | `ToBugReport`, `ToCurl` | `to_bug_report()`, `to_curl()` | `toBugReport()`, `toCurl()` |
 | `ToDiagnosticString` | `str(response.exchange)`, with both bodies | `String(response.exchange)`, with both bodies |
-| `ExchangeRecorder.Start` | `record()`, which also returns a list | `record(run)`, which gives `run` the list |
+| `ExchangeRecorder.Start` | `record()`, which also returns a list | `record(run)`, which gives `run` the list, and `recordAll` for the setup of a test runner |
 | `WithBasicAuth`, `WithBearerToken` | `basic_auth()`. A bearer token is a header. | `basicAuth()`. A bearer token is a header. |
 | `Timeout`, `WithTimeout` | `timeout=`, 100 seconds by default, as in .NET | `timeout`, 100 seconds by default, in milliseconds |
 

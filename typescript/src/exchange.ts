@@ -141,8 +141,26 @@ export function record<T>(
     );
 }
 
-export function currentRecorder(): ((exchange: Exchange) => void) | undefined {
-    return recorder.getStore();
+const listeners = new Set<(item: Exchange) => void>();
+
+/**
+ * Calls `onExchange` for every request of the process, until you call the function that it returns.
+ *
+ * This is for the setup of a test runner, whose hooks can't put a function around a test. It doesn't see what is
+ * inside `record`.
+ */
+export function recordAll(onExchange: (item: Exchange) => void): () => void {
+    const listener = (item: Exchange) => onExchange(item);
+    listeners.add(listener);
+    return () => void listeners.delete(listener);
+}
+
+export function currentRecorder(): ((item: Exchange) => void) | undefined {
+    const own = recorder.getStore();
+    if (own || !listeners.size) return own;
+    return (item) => {
+        for (const listener of listeners) listener(item);
+    };
 }
 
 /** Writes a field of an upload as curl does. */
