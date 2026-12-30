@@ -2,6 +2,7 @@ package com.o0lp.fetchly;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /**
@@ -20,6 +21,7 @@ import java.util.function.Consumer;
  */
 public final class ExchangeRecorder implements AutoCloseable {
     private static final InheritableThreadLocal<ExchangeRecorder> CURRENT = new InheritableThreadLocal<>();
+    private static final List<Consumer<? super Exchange>> LISTENERS = new CopyOnWriteArrayList<>();
 
     private final ExchangeRecorder outer = CURRENT.get();
     private final List<Exchange> exchanges = new ArrayList<>();
@@ -51,10 +53,25 @@ public final class ExchangeRecorder implements AutoCloseable {
         return recorder;
     }
 
+    /**
+     * Calls a function for every request of the process, for the setup of a test framework. It doesn't see the ones that
+     * a recorder of a test gets.
+     *
+     * @param onExchange gets each request
+     * @return stops it
+     */
+    public static Runnable recordAll(Consumer<? super Exchange> onExchange) {
+        LISTENERS.add(onExchange);
+        return () -> LISTENERS.remove(onExchange);
+    }
+
     static void record(Exchange exchange) {
         var recorder = CURRENT.get();
         // A thread of the test can outlive its recording.
-        if (recorder == null || recorder.closed) return;
+        if (recorder == null || recorder.closed) {
+            LISTENERS.forEach(it -> it.accept(exchange));
+            return;
+        }
         synchronized (recorder.exchanges) {
             recorder.exchanges.add(exchange);
         }

@@ -258,6 +258,8 @@ class ClientTest {
         var client = stub();
         var outer = new ArrayList<String>();
         client.get("before");
+        var others = new ArrayList<String>();
+        var stop = ExchangeRecorder.recordAll(it -> others.add(it.address()));
         try (var first = ExchangeRecorder.start(it -> outer.add(it.address()))) {
             client.get("one");
             try (var second = ExchangeRecorder.start()) {
@@ -271,6 +273,9 @@ class ClientTest {
                     outer, first.exchanges().stream().map(Exchange::address).toList());
         }
         client.get("after");
+        stop.run();
+        client.get("later");
+        assertEquals(List.of("https://shop.test/after"), others);
         assertEquals(List.of("https://shop.test/one", "https://shop.test/three"), outer);
     }
 
