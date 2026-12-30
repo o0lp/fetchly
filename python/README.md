@@ -7,7 +7,7 @@ HTTP for API tests. A failed call becomes a bug report that you can paste into J
 ```python
 import fetchly
 
-api = fetchly.Client("https://practice-automation.o0lp.com/api")
+api = fetchly.Client("https://testersplayground.com/api")
 
 
 def test_todo_is_created():
@@ -17,17 +17,17 @@ def test_todo_is_created():
     assert response.json()["status"] == "todo"
 ```
 
-It runs as it is, against our [practice site](https://practice-automation.o0lp.com), which is made for trying out tests. Send an empty title, and the message has everything that a developer needs. This one is shortened:
+It runs as it is, against our [practice site](https://testersplayground.com), which is made for trying out tests. Send an empty title, and the message has everything that a developer needs. This one is shortened:
 
 ````markdown
-# POST https://practice-automation.o0lp.com/api/todos: 422 Unprocessable Entity
+# POST https://testersplayground.com/api/todos: 422 Unprocessable Entity
 
 ## Steps to reproduce
 
 Send this request:
 
 ```shell
-curl 'https://practice-automation.o0lp.com/api/todos' \
+curl 'https://testersplayground.com/api/todos' \
   -H 'Content-Type: application/json; charset=utf-8' \
   --data-raw '{"title":""}'
 ```
@@ -41,7 +41,7 @@ curl 'https://practice-automation.o0lp.com/api/todos' \
 422 Unprocessable Entity
 
 ```text
-> POST https://practice-automation.o0lp.com/api/todos
+> POST https://testersplayground.com/api/todos
 > Content-Type: application/json; charset=utf-8
 
 {"title":""}
@@ -67,7 +67,7 @@ api.post("form", form={"name": "Ann"})
 api.post("uploads", files={"file": fetchly.File("note.txt", b"hello", "text/plain")})
 api.get("products", headers={"Authorization": f"Bearer {token}"})  # or for all, in Client
 api.get("delay/100", timeout=5)  # seconds, for the whole request
-fetchly.get("https://practice-automation.o0lp.com/api/health")  # without a client
+fetchly.get("https://testersplayground.com/api/health")  # without a client
 ```
 
 - **`AsyncClient`** has the same methods with `await`.

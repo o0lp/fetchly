@@ -21,7 +21,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class TodoTest {
-    final Client api = new Client("https://practice-automation.o0lp.com/api");
+    final Client api = new Client("https://testersplayground.com/api");
 
     @Test
     void aTodoIsCreated() {
@@ -33,17 +33,17 @@ class TodoTest {
 }
 ```
 
-It runs as it is, against our [practice site](https://practice-automation.o0lp.com), which is made for trying out tests. Send an empty title, and the message has everything that a developer needs. This one is shortened:
+It runs as it is, against our [practice site](https://testersplayground.com), which is made for trying out tests. Send an empty title, and the message has everything that a developer needs. This one is shortened:
 
 ````markdown
-# POST https://practice-automation.o0lp.com/api/todos: 422 Unprocessable Entity
+# POST https://testersplayground.com/api/todos: 422 Unprocessable Entity
 
 ## Steps to reproduce
 
 Send this request:
 
 ```shell
-curl 'https://practice-automation.o0lp.com/api/todos' \
+curl 'https://testersplayground.com/api/todos' \
   -H 'Content-Type: application/json; charset=utf-8' \
   --data-raw '{"title":""}'
 ```
@@ -57,7 +57,7 @@ curl 'https://practice-automation.o0lp.com/api/todos' \
 422 Unprocessable Entity
 
 ```text
-> POST https://practice-automation.o0lp.com/api/todos
+> POST https://testersplayground.com/api/todos
 > Content-Type: application/json; charset=utf-8
 
 {"title":""}
@@ -83,7 +83,7 @@ api.post("form", it -> it.form("name", "Ann"));
 api.post("uploads", it -> it.file("file", Path.of("note.txt")));
 api.get("products", it -> it.header("Authorization", "Bearer " + token));
 api.get("delay/100", it -> it.timeout(Duration.ofSeconds(5))); // for the whole request
-new Client().get("https://practice-automation.o0lp.com/api/health"); // without a base address
+new Client().get("https://testersplayground.com/api/health"); // without a base address
 
 var admin = new Client("https://shop.test/api", it -> it.header("Authorization", Client.basicAuth("ann", password)));
 ```

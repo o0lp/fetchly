@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * {@code https://shop.test/api/orders}. A client never changes, and tests that run at the same time can share it.
  *
  * <pre>{@code
- * var api = new Client("https://practice-automation.o0lp.com/api");
+ * var api = new Client("https://testersplayground.com/api");
  * var response = api.post("todos", it -> it.json(Map.of("title", "Buy milk")));
  * }</pre>
  */

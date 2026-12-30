@@ -8,7 +8,7 @@ HTTP for API tests. A failed call becomes a bug report that you can paste into J
 import { Client } from "@o0lp/fetchly";
 import { expect, test } from "vitest";
 
-const api = new Client("https://practice-automation.o0lp.com/api");
+const api = new Client("https://testersplayground.com/api");
 
 test("a to-do is created", async () => {
     const response = await api.post("todos", { json: { title: "Buy milk" } });
@@ -18,17 +18,17 @@ test("a to-do is created", async () => {
 });
 ```
 
-It runs as it is, against our [practice site](https://practice-automation.o0lp.com), which is made for trying out tests. Send an empty title, and the message has everything that a developer needs. This one is shortened:
+It runs as it is, against our [practice site](https://testersplayground.com), which is made for trying out tests. Send an empty title, and the message has everything that a developer needs. This one is shortened:
 
 ````markdown
-# POST https://practice-automation.o0lp.com/api/todos: 422 Unprocessable Entity
+# POST https://testersplayground.com/api/todos: 422 Unprocessable Entity
 
 ## Steps to reproduce
 
 Send this request:
 
 ```shell
-curl 'https://practice-automation.o0lp.com/api/todos' \
+curl 'https://testersplayground.com/api/todos' \
   -H 'Content-Type: application/json; charset=utf-8' \
   --data-raw '{"title":""}'
 ```
@@ -42,7 +42,7 @@ curl 'https://practice-automation.o0lp.com/api/todos' \
 422 Unprocessable Entity
 
 ```text
-> POST https://practice-automation.o0lp.com/api/todos
+> POST https://testersplayground.com/api/todos
 > Content-Type: application/json; charset=utf-8
 
 {"title":""}
@@ -68,7 +68,7 @@ await api.post("form", { form: { name: "Ann" } });
 await api.post("uploads", { files: { file: new File(["hello"], "note.txt", { type: "text/plain" }) } });
 await api.get("products", { headers: { Authorization: `Bearer ${token}` } }); // or for all, in Client
 await api.get("delay/100", { timeout: 5000 }); // milliseconds, for the whole request
-await get("https://practice-automation.o0lp.com/api/health"); // import { get } from "@o0lp/fetchly"
+await get("https://testersplayground.com/api/health"); // import { get } from "@o0lp/fetchly"
 ```
 
 - **`signal`** cancels a request, for example when a test runner ends the test.
