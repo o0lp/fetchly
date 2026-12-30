@@ -1,0 +1,9 @@
+[
+  { "name": "nothing" },
+  { "name": "JSON", "body": "{\"a\":1}", "sent": "{\"a\":1}", "contentType": "application/json; charset=utf-8" },
+  { "name": "an own type", "body": "<a/>", "headers": { "content-type": "application/xml" }, "sent": "<a/>", "contentType": "application/xml" },
+  { "name": "a form", "form": { "name": "a&b z", "city": "é~*" }, "sent": "name=a%26b+z&city=%C3%A9~%2A", "contentType": "application/x-www-form-urlencoded" },
+  { "name": "a form and JSON", "form": { "a": "1" }, "body": "{}", "error": true },
+  { "name": "a file and JSON", "file": true, "body": "{}", "error": true },
+  { "name": "a file with an own type", "file": true, "headers": { "Content-Type": "multipart/form-data" }, "error": true }
+]

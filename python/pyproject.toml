@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "o0lp-fetchly"
+version = "0.1.0"
+description = "HTTP for API tests in Python, with failures you can paste into a bug tracker as they are: request, response and a curl command, secrets masked."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "o0lp" }]
+keywords = ["testing", "http", "rest", "api testing", "test automation", "bug report", "curl"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://fetchly.o0lp.com"
+Source = "https://github.com/o0lp/fetchly/tree/main/python"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fetchly"]
+
+[dependency-groups]
+dev = ["pytest>=8", "mypy>=1.15", "ruff>=0.12", "trustme>=1.2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,12 @@
+[
+  { "status": 200, "type": "application/json", "body": "[1]", "hasData": true },
+  { "status": 201, "type": "application/problem+json", "body": "[1]", "hasData": true },
+  { "status": 409, "type": "application/json", "body": "[1]", "hasData": true },
+  { "status": 400, "type": "application/json", "body": "[1]", "hasData": false },
+  { "status": 404, "type": "application/json", "body": "[1]", "hasData": false },
+  { "status": 500, "type": "application/json", "body": "[1]", "hasData": false },
+  { "status": 200, "type": "application/json", "body": " ", "hasData": false },
+  { "status": 200, "type": "text/html", "body": "[1]", "hasData": false },
+  { "status": 200, "type": "TEXT/Plain", "body": "[1]", "hasData": false },
+  { "status": 200, "type": "application/pdf", "body": "[1]", "hasData": false }
+]

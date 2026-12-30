@@ -23,6 +23,11 @@ Fetchly follows SemVer and existing consumers must not break.
 - After a release, set `PackageValidationBaselineVersion` to it and add it to the
   published versions in `tests/PackageConsumer/verify.ps1`.
 
+## Other languages
+
+Fetchly for Python is in [`python/`](python). The cases in [`spec/`](spec) keep the languages the same, and
+`SharedSpecTests` runs them for C#. [spec/README.md](spec/README.md) explains how to change something.
+
 ## Pull requests
 
 - Planned work is in the [backlog](docs/BACKLOG.md). Add new work there before you build it.
@@ -38,3 +43,7 @@ Fetchly follows SemVer and existing consumers must not break.
    or deprecated. Approve the `nuget` environment. It then publishes the package, attests
    its provenance, and attaches an SBOM to the GitHub release.
 4. Update the website for the new version, as described in [Keep the sites in step](https://github.com/o0lp/o0lp-site/blob/main/docs/keeping-in-step.md).
+
+The Python package has its own version in `python/pyproject.toml`. Its [workflow](.github/workflows/python-publish.yml)
+runs on a `python-vX.Y.Z` tag that matches it, tests the built package, and publishes it to PyPI as `o0lp-fetchly`
+through a trusted publisher and the `pypi` GitHub environment.

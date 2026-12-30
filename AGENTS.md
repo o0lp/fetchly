@@ -2,7 +2,8 @@
 
 Fetchly is a public NuGet package of HTTP helpers for .NET API tests. `src/Fetchly` is
 the library, `src/Fetchly.Tests` the unit tests, and `tests/*Consumer` check the packed
-package from outside the solution.
+package from outside the solution. `python` is Fetchly for Python, with its own version, and `spec` has the cases for
+every language.
 
 ## Rules
 
@@ -14,6 +15,28 @@ package from outside the solution.
 - Document every public member with XML comments; a missing one fails the build.
 - Tests use MSTest with a Softly scope per test, ending in `scope.Log.ThrowIfFailed()`. Use a stub handler, not the network.
 - A bug report is pasted without editing. Everything in `Fetchly.Diagnostics` is masked when it is created, and recording is opt-in. See [docs/bug-reports.md](docs/bug-reports.md).
+
+## Keeping the languages in sync
+
+Fetchly exists for C# and, in `python/`, for Python, which isn't released yet. TypeScript and Java follow. A user
+must get the same addresses, the same rules and the same bug report in each. Read
+[spec/README.md](spec/README.md) before you change how a request is built or what a report says in any of them.
+
+1. **Start in `spec/`.** Add the case for a new option, a changed rule or a bug there first. The tests of every
+   language run it, so they fail until each language does it.
+2. **Change every language in the same pull request.** If one has to wait, say so in the table of
+   `spec/README.md` and add a backlog item. Never leave it out silently.
+3. **A bug in one language is a question for all.** Check the others, and say in the pull request what you found.
+4. **Follow each language where it differs,** such as seconds in Python and `TimeSpan` in C#. What is sent and
+   reported never differs.
+5. **Never delete or weaken a case** to get a language to pass.
+6. **Documentation too.** Update the README and examples of each language that you changed. In the pull request,
+   list each language with "changed", "nothing needed" or "waits, see backlog".
+7. **A new language** gets its own folder, a runner for `spec/`, its column in the table, a workflow that also
+   runs when `spec/` changes, and a line here.
+
+After a change in `python/` or `spec/`, run in the `python` folder:
+`pip install -e . --group dev`, then `ruff format --check && ruff check && mypy && pytest`.
 
 ## Checks before finishing
 
