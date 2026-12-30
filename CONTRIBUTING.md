@@ -25,7 +25,7 @@ Fetchly follows SemVer and existing consumers must not break.
 
 ## Other languages
 
-Fetchly for Python is in [`python/`](python). The cases in [`spec/`](spec) keep the languages the same, and
+Fetchly for Python is in [`python/`](python), and for TypeScript in [`typescript/`](typescript). The cases in [`spec/`](spec) keep the languages the same, and
 `SharedSpecTests` runs them for C#. [spec/README.md](spec/README.md) explains how to change something.
 
 ## Pull requests
@@ -47,3 +47,7 @@ Fetchly for Python is in [`python/`](python). The cases in [`spec/`](spec) keep 
 The Python package has its own version in `python/pyproject.toml`. Its [workflow](.github/workflows/python-publish.yml)
 runs on a `python-vX.Y.Z` tag that matches it, tests the built package, and publishes it to PyPI as `o0lp-fetchly`
 through a trusted publisher and the `pypi` GitHub environment.
+
+The TypeScript package has its own version in `typescript/package.json`. Its [workflow](.github/workflows/typescript-publish.yml)
+runs on a `typescript-vX.Y.Z` tag that matches it, tests the packed package, and publishes it to npm as `@o0lp/fetchly`
+through a trusted publisher and the `npm` GitHub environment.

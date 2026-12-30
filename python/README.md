@@ -7,30 +7,29 @@ HTTP for API tests. A failed call becomes a bug report that you can paste into J
 ```python
 import fetchly
 
-shop = fetchly.Client("https://shop.test/api", headers={"Authorization": f"Bearer {token}"})
+api = fetchly.Client("https://practice-automation.o0lp.com/api")
 
 
-def test_order_is_created():
-    response = shop.post("orders", json={"item": "chair", "quantity": 2})
+def test_todo_is_created():
+    response = api.post("todos", json={"title": "Buy milk"})
 
     assert response.status == 201, response.to_bug_report("201 Created")
-    assert response.json()["item"] == "chair"
+    assert response.json()["status"] == "todo"
 ```
 
-When that fails, the message has everything that a developer needs:
+It runs as it is, against our [practice site](https://practice-automation.o0lp.com), which is made for trying out tests. Send an empty title, and the message has everything that a developer needs. This one is shortened:
 
 ````markdown
-# POST https://shop.test/api/orders: 500 Internal Server Error
+# POST https://practice-automation.o0lp.com/api/todos: 422 Unprocessable Entity
 
 ## Steps to reproduce
 
 Send this request:
 
 ```shell
-curl 'https://shop.test/api/orders' \
-  -H 'Authorization: [REDACTED]' \
+curl 'https://practice-automation.o0lp.com/api/todos' \
   -H 'Content-Type: application/json; charset=utf-8' \
-  --data-raw '{"item":"chair","quantity":2}'
+  --data-raw '{"title":""}'
 ```
 
 ## Expected result
@@ -39,22 +38,21 @@ curl 'https://shop.test/api/orders' \
 
 ## Actual result
 
-500 Internal Server Error
+422 Unprocessable Entity
 
 ```text
-> POST https://shop.test/api/orders
-> Authorization: [REDACTED]
+> POST https://practice-automation.o0lp.com/api/todos
 > Content-Type: application/json; charset=utf-8
 
-{"item":"chair","quantity":2}
+{"title":""}
 
-< 500 Internal Server Error, after 84 ms
-< Content-Type: application/json; charset=utf-8
+< 422 Unprocessable Entity, after 336 ms
+< Content-Type: application/problem+json
 
-{"error":"no stock"}
+{"title":"Validation failed","status":422,"errors":[{"field":"title","message":"Required."}]}
 ```
 
-- **Sent:** 2026-12-30 14:03:11 UTC
+- **Sent:** 2026-12-30 01:52:11 UTC
 ````
 
 Fetchly needs Python 3.11 or later and no other package. It works with every test runner and assertion library.
@@ -62,18 +60,19 @@ Fetchly needs Python 3.11 or later and no other package. It works with every tes
 ## Send a request
 
 ```python
-shop.get("orders/{id}", path={"id": 42})  # /api/orders/42
-shop.get("orders", query={"status": ["new", "paid"]})  # ?status=new&status=paid
-shop.post("orders", json=order)  # also dataclasses, dates and enums
-shop.post("login", form={"user": "tester", "password": password})
-shop.post("photos", files={"photo": fetchly.File("chair.png", content, "image/png")})
-shop.get("report", timeout=5)  # seconds, for the whole request
-fetchly.get("https://shop.test/health")  # without a client
+api.get("products/{id}", path={"id": 1})  # /api/products/1
+api.get("products", query={"category": "Bags", "limit": 5})  # a list repeats the name
+api.post("todos", json=todo)  # also dataclasses, dates and enums
+api.post("form", form={"name": "Ann"})
+api.post("uploads", files={"file": fetchly.File("note.txt", b"hello", "text/plain")})
+api.get("products", headers={"Authorization": f"Bearer {token}"})  # or for all, in Client
+api.get("delay/100", timeout=5)  # seconds, for the whole request
+fetchly.get("https://practice-automation.o0lp.com/api/health")  # without a client
 ```
 
 - **`AsyncClient`** has the same methods with `await`.
 - **`basic_auth(user, password)`** writes the value of an `Authorization` header.
-- **The base address keeps its path.** `https://shop.test/api` and `/orders` become `https://shop.test/api/orders`.
+- **The base address keeps its path.** `https://shop.test/api` and `/products` become `https://shop.test/api/products`.
 - **A mistake in a path parameter is an error,** because an empty one would silently call another address.
 
 ## Check the response

@@ -2,7 +2,7 @@
 
 Fetchly is a public NuGet package of HTTP helpers for .NET API tests. `src/Fetchly` is
 the library, `src/Fetchly.Tests` the unit tests, and `tests/*Consumer` check the packed
-package from outside the solution. `python` is Fetchly for Python, with its own version, and `spec` has the cases for
+package from outside the solution. `python` and `typescript` are Fetchly for those languages, each with its own version, and `spec` has the cases for
 every language.
 
 ## Rules
@@ -18,8 +18,8 @@ every language.
 
 ## Keeping the languages in sync
 
-Fetchly exists for C# and, in `python/`, for Python, which isn't released yet. TypeScript and Java follow. A user
-must get the same addresses, the same rules and the same bug report in each. Read
+Fetchly exists for C#, and for Python and TypeScript in `python/` and `typescript/`, which aren't released yet. Java
+follows. A user must get the same addresses, the same rules and the same bug report in each. Read
 [spec/README.md](spec/README.md) before you change how a request is built or what a report says in any of them.
 
 1. **Start in `spec/`.** Add the case for a new option, a changed rule or a bug there first. The tests of every
@@ -27,7 +27,7 @@ must get the same addresses, the same rules and the same bug report in each. Rea
 2. **Change every language in the same pull request.** If one has to wait, say so in the table of
    `spec/README.md` and add a backlog item. Never leave it out silently.
 3. **A bug in one language is a question for all.** Check the others, and say in the pull request what you found.
-4. **Follow each language where it differs,** such as seconds in Python and `TimeSpan` in C#. What is sent and
+4. **Follow each language where it differs,** such as seconds in Python, milliseconds in TypeScript and `TimeSpan` in C#. What is sent and
    reported never differs.
 5. **Never delete or weaken a case** to get a language to pass.
 6. **Documentation too.** Update the README and examples of each language that you changed. In the pull request,
@@ -37,6 +37,7 @@ must get the same addresses, the same rules and the same bug report in each. Rea
 
 After a change in `python/` or `spec/`, run in the `python` folder:
 `pip install -e . --group dev`, then `ruff format --check && ruff check && mypy && pytest`.
+After a change in `typescript/` or `spec/`, run in the `typescript` folder: `npm ci`, then `npm run check && npm test`.
 
 ## Checks before finishing
 

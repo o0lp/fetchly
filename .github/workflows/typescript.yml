@@ -1,0 +1,55 @@
+name: TypeScript
+
+on:
+  push:
+    branches: [main]
+    paths: ['typescript/**', 'spec/**', '.github/workflows/typescript.yml']
+  pull_request:
+    branches: [main]
+    paths: ['typescript/**', 'spec/**', '.github/workflows/typescript.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: typescript-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: typescript
+
+jobs:
+  test:
+    name: Node.js ${{ matrix.node }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: ['22', '24', '26']
+        include:
+          - os: windows-latest
+            node: '24'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm run check
+        if: runner.os != 'Windows'  # Git writes other line ends there.
+      - run: npm test
+  package:
+    name: npm package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Use the finished package as another project would
+        run: ./consumer.sh "$RUNNER_TEMP"/*.tgz

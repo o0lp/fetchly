@@ -13,3 +13,7 @@ python/dist/
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+
+# TypeScript
+node_modules/
+typescript/dist/

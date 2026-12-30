@@ -1,0 +1,51 @@
+{
+  "name": "@o0lp/fetchly",
+  "version": "0.1.0",
+  "description": "An HTTP client for API tests, whose failures are finished bug reports.",
+  "keywords": [
+    "http",
+    "api testing",
+    "testing",
+    "rest",
+    "bug report",
+    "curl",
+    "test automation",
+    "vitest"
+  ],
+  "homepage": "https://fetchly.o0lp.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/o0lp/fetchly.git",
+    "directory": "typescript"
+  },
+  "license": "MIT",
+  "author": "o0lp",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.21 || >=24.5"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "prettier --check . && tsc",
+    "test": "node --test \"test/*.test.ts\"",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "prettier": "^3.6.0",
+    "typescript": "^7.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
