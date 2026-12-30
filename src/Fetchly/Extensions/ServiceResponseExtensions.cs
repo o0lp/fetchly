@@ -2,20 +2,15 @@ using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
+using Fetchly.Diagnostics;
 
 namespace Fetchly.Extensions;
 
 /// <summary>Optional helpers for inspecting and reporting a <see cref="ServiceResponse"/>.</summary>
 public static class ServiceResponseExtensions
 {
-    private const string Redacted = "[REDACTED]";
     private const int MaxBodyLength = 4096;
     private static readonly JsonSerializerOptions DefaultJsonOptions = new() { PropertyNameCaseInsensitive = true };
-    private static readonly Regex SensitiveName = new(
-        "auth|cookie|token|secret|password|passwd|pwd|key|signature|credential|session|jwt|^(sig|code|sid)$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-    private static readonly Regex QueryPair = new("(?<=[?&])(?<name>[^=&]*)=[^&]*", RegexOptions.CultureInvariant);
 
     /// <summary>Deserializes the body whatever the status or media type, for example to assert on an error payload.</summary>
     /// <typeparam name="T">The response model type.</typeparam>
@@ -91,42 +86,56 @@ public static class ServiceResponseExtensions
         return text.ToString();
     }
 
+    /// <summary>
+    /// Writes a bug report in Markdown that can be pasted into a work item without editing: a title, a curl command that repeats the request,
+    /// the expected and actual results, and the whole exchange with sensitive values masked by name.
+    /// </summary>
+    /// <remarks>It contains both bodies, each limited to 4096 characters. JSON properties and form fields in them are masked by name, other text is not.</remarks>
+    /// <param name="response">The response to report.</param>
+    /// <param name="expected">What should have happened, for example <c>201 Created</c>. By default, a successful status.</param>
+    /// <returns>The report.</returns>
+    public static string ToBugReport(this ServiceResponse response, string? expected = null) => ToExchange(Require(response)).ToBugReport(expected);
+
+    /// <summary>Writes a curl command that sends the same request from a Unix shell, with sensitive values masked by name.</summary>
+    /// <param name="response">The response to the request.</param>
+    /// <returns>The command, on several lines.</returns>
+    public static string ToCurl(this ServiceResponse response) => ToExchange(Require(response)).ToCurl();
+
+    /// <summary>Throws when the status is not 2xx, with a bug report as the message. Use it for setup calls, so that the build output says what to report.</summary>
+    /// <remarks>Unlike <see cref="EnsureSuccess"/>, the message contains both bodies. See <see cref="ToBugReport"/> for what is masked.</remarks>
+    /// <param name="response">The response to check. It is not disposed on failure.</param>
+    /// <returns>The same response.</returns>
+    /// <exception cref="HttpRequestException">The status is not successful.</exception>
+    public static ServiceResponse EnsureSuccessWithReport(this ServiceResponse response)
+    {
+        if (Require(response).IsSuccessStatusCode)
+        {
+            return response;
+        }
+        var text = Summarize(response) + "\n\n" + response.ToBugReport();
+#if NET8_0_OR_GREATER
+        throw new HttpRequestException(text, null, response.HttpStatusCode);
+#else
+        throw new HttpRequestException(text);
+#endif
+    }
+
+    private static HttpExchange ToExchange(ServiceResponse response)
+        => new(response.Snapshot, response.Request, response.RawResponse.Message, response.Content, response.ExecutionTime, null);
+
     private static string Summarize(ServiceResponse response)
     {
         var message = response.RawResponse.Message;
         var request = message.RequestMessage ?? response.Request;
         return string.Format(CultureInfo.InvariantCulture, "{0} {1} returned {2} {3} in {4:0} ms",
-            request.Method, RedactAddress(request.RequestUri?.OriginalString), (int)message.StatusCode, message.ReasonPhrase, response.ExecutionTime.TotalMilliseconds);
+            request.Method, Redaction.Address(request.RequestUri?.OriginalString), (int)message.StatusCode, message.ReasonPhrase, response.ExecutionTime.TotalMilliseconds);
     }
-
-    // User information and fragments are left out: both can carry credentials.
-    private static string RedactAddress(string? address)
-    {
-        if (address is null)
-        {
-            return "(unknown URL)";
-        }
-        // A rooted path parses as an absolute file URI on Unix, so the scheme matters here.
-        return Uri.TryCreate(address, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
-            ? RedactQuery(uri.GetComponents(UriComponents.SchemeAndServer | UriComponents.PathAndQuery, UriFormat.UriEscaped))
-            : RedactQuery(address.Split('#')[0]);
-    }
-
-    private static string RedactQuery(string address)
-        => QueryPair.Replace(address, pair => IsSensitive(Uri.UnescapeDataString(pair.Groups["name"].Value))
-            ? pair.Groups["name"].Value + "=" + Redacted
-            : pair.Value);
-
-    private static bool IsSensitive(string name) => SensitiveName.IsMatch(name);
 
     private static void AppendHeaders(StringBuilder text, string prefix, IEnumerable<KeyValuePair<string, IEnumerable<string>>> headers)
     {
         foreach (var header in headers)
         {
-            var value = IsSensitive(header.Key) ? Redacted
-                : string.Equals(header.Key, "Location", StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(header.Key, "Referer", StringComparison.OrdinalIgnoreCase) ? RedactAddress(string.Join(", ", header.Value))
-                : string.Join(", ", header.Value);
+            var value = Redaction.Header(header.Key, header.Value);
             text.Append(prefix).Append(header.Key).Append(": ").Append(value).Append('\n');
         }
     }

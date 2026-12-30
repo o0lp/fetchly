@@ -94,11 +94,15 @@ Import `Fetchly.Extensions` for these methods on `ServiceResponse`:
 | `GetHeader(name)` | Response or content header, values joined with a comma and space, or null. |
 | `EnsureSuccess()` | Returns the response on 2xx, otherwise throws `HttpRequestException` with method, redacted URL and status. |
 | `ToDiagnosticString(includeBodies)` | Request and response summary with headers. Bodies are off by default and cut at 4096 characters. |
+| `EnsureSuccessWithReport()` | Like `EnsureSuccess`, with a [bug report](bug-reports.md) in the message. |
+| `ToBugReport(expected)` | A paste-ready report with both bodies, in which sensitive values are masked by name. |
+| `ToCurl()` | A command that sends the same request from a Unix shell. |
 
 `EnsureSuccess` does not dispose the response, so keep it in a `using` declaration.
 Redaction matches header and query **names** such as `Authorization`, `Cookie`,
 `X-Api-Key`, `access_token`, and `sig`. User information and fragments are dropped
-from URLs. URL paths, bodies, and values under other names are not redacted.
+from URLs. URL paths and values under other names are not redacted. `ToDiagnosticString` does not redact
+bodies; the bug report masks JSON properties and form fields by name.
 
 ## Low-level response differences
 
@@ -125,6 +129,6 @@ safe, repeatable endpoint to inspect the response first; do not blindly repeat
 non-idempotent operations. Inspect media type and raw body before assuming a DTO
 problem. Use a configured client's buffer limit to bound buffered response bytes.
 
-Fetchly logs nothing automatically, and only `ToDiagnosticString` and `EnsureSuccess` redact. Bodies, sent
+Fetchly logs nothing automatically, and only the diagnostics in `Fetchly.Extensions` and `Fetchly.Diagnostics` redact. Bodies, sent
 payloads, headers, cookies, and URLs may contain credentials or personal data.
 Redact application-owned diagnostics before logging or attaching them to reports.

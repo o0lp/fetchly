@@ -78,6 +78,14 @@ Poll only safe requests such as GET.
 
 ## Report a failed exchange
 
+For a bug tracker, use `ToBugReport`. It has the request, the response, and a `curl` command:
+
+```csharp
+Assert.AreEqual(HttpStatusCode.Created, response.HttpStatusCode, response.ToBugReport("201 Created"));
+```
+
+See [Bug reports](bug-reports.md). For one short entry in a log, use `ToDiagnosticString`:
+
 ```csharp
 if (!response.IsSuccessStatusCode)
 {
