@@ -13,7 +13,9 @@ This map groups entry points by task; source links are repository-relative.
 | [ServiceRequestExtensions](../src/Fetchly/ServiceRequestExtensions.cs) | Request-only `ExecuteAsync` / `ExecuteAsync<T>`, plus synchronous `Execute` / `Execute<T>` with request-only and explicit-client overloads. |
 | [ServiceRequestFile](../src/Fetchly/ServiceRequestFile.cs) | Reusable in-memory file part for `ServiceRequest.Files`. |
 | [ServiceRequestBuilderExtensions](../src/Fetchly/Extensions/ServiceRequestBuilderExtensions.cs) | Opt-in `Fetchly.Extensions`: `WithHeader`, `WithBearerToken`, `WithBasicAuth`, `WithQuery`, `WithPathParam`, `WithJsonBody`, `WithFormField`, `WithFile`, `WithTimeout`. |
-| [ServiceResponseExtensions](../src/Fetchly/Extensions/ServiceResponseExtensions.cs) | Opt-in `Fetchly.Extensions`: `ReadJson<T>`, `ReadBytes`, `GetHeader`, `EnsureSuccess`, `ToDiagnosticString`. |
+| [ServiceResponseExtensions](../src/Fetchly/Extensions/ServiceResponseExtensions.cs) | Opt-in `Fetchly.Extensions`: `ReadJson<T>`, `ReadBytes`, `GetHeader`, `EnsureSuccess`, `EnsureSuccessWithReport`, `ToDiagnosticString`, `ToBugReport`, `ToCurl`. |
+| [ExchangeRecorder](../src/Fetchly/Diagnostics/ExchangeRecorder.cs) | Opt-in `Fetchly.Diagnostics`: `Start(callback)` records each request of the current test. |
+| [HttpExchange](../src/Fetchly/Diagnostics/HttpExchange.cs) | One masked request and response: `Method`, `Address`, `StatusCode`, `Outcome`, `Elapsed`, `Error`, `ToCurl`, `ToString`, `ToBugReport`. |
 | [ServiceParameter](../src/Fetchly/ServiceParameter.cs) | Parameter `Name`, nullable `Value`, and `Type`; enum supports `QueryString` and `RequestBody`. |
 | [ServiceResponse](../src/Fetchly/ServiceResponse.cs) | Raw metadata, `SentBody`, filtered `ReadData<T>`, and response/request disposal. |
 | [ServiceResult&lt;T&gt;](../src/Fetchly/ServiceResult.cs) | Typed `Data` alongside `Response`; dispose once through the result. |
@@ -69,7 +71,7 @@ Review each service's error, null, serialization, route, and method semantics.
 | Generic envelope response helper | Application-owned envelope DTO or `JsonElement`. |
 | Query and body parameter helpers | `QueryParams`, `AddParameters`, `Json`, `DataObject`, or `FormParameters`. |
 | Header/feature-flag helper | Set the application's chosen headers on `request.Headers`. |
-| Response logger / observed-call recorder | Application-owned, redacted logging and recording; none is automatic. |
+| Response logger / observed-call recorder | `ExchangeRecorder.Start`, with your own logging in the callback. None is automatic. |
 
 The package does not provide ServiceStack DTO routing/serializers, legacy
 `GetOrPost` parameter semantics, URL-segment/header parameter enum values,
@@ -85,7 +87,7 @@ representative models.
 ## Development checks
 
 See [README development commands](../README.md#development-and-packaging).
-The 1.1 release preserves the 1.0.0 signatures, named parameters, overloads,
+The 1.2 release preserves the 1.1.0 signatures, named parameters, overloads,
 and behavior. Package validation compares to the published 1.1.0 package; the
 package consumer also exercises source calls and already-compiled 0.2.0, 1.0.0 and 1.1.0 callers.
 New methods on existing types are extensions in `Fetchly.Extensions`, because adding them

@@ -34,6 +34,55 @@ a shared, long-lived HTTP transport, not a new `HttpClient` per call. For
 authentication, relative routes, cookies, custom handlers, or transport settings,
 provide a configured client without changing the request-building workflow.
 
+## Failures you can paste into a bug report
+
+`response.ToBugReport("201 Created")` turns a failed call into a finished bug report: a title,
+a `curl` command that repeats the request, what you expected, what came back, and both bodies.
+Copy it from the build log into Jira, Azure Boards, or a GitHub issue. There is nothing to edit.
+
+````markdown
+# POST https://shop.test/orders: 500 Internal Server Error
+
+## Steps to reproduce
+
+Send this request:
+
+```shell
+curl 'https://shop.test/orders' \
+  -H 'Authorization: [REDACTED]' \
+  -H 'Content-Type: application/json; charset=utf-8' \
+  --data-raw '{"item":"chair","quantity":2}'
+```
+
+## Expected result
+
+201 Created
+
+## Actual result
+
+500 Internal Server Error
+
+```text
+> POST https://shop.test/orders
+> Authorization: [REDACTED]
+> Content-Type: application/json; charset=utf-8
+
+{"item":"chair","quantity":2}
+
+< 500 Internal Server Error, after 84 ms
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 20
+
+{"error":"no stock"}
+```
+
+- **Sent:** 2026-12-30 14:03:11 UTC
+````
+
+Tokens, passwords, cookies, and API keys are masked by name, in headers, addresses, and bodies.
+[How to use it](https://github.com/o0lp/fetchly/blob/main/docs/bug-reports.md), and how to get it without
+a line of code from [Softly.Automation](https://automation-framework.o0lp.com).
+
 ## Installation and platforms
 
 ```powershell
@@ -66,12 +115,13 @@ compilers. Network tests require an accessible HTTP(S) service.
 ## Documentation
 
 The [documentation guide](https://github.com/o0lp/fetchly/blob/main/docs/index.md)
-expands this quick start:
+expands this quick start, and [fetchly.o0lp.com](https://fetchly.o0lp.com) has it as a website:
 
 - [Getting started](https://github.com/o0lp/fetchly/blob/main/docs/getting-started.md): first request and a complete MSTest example.
 - [Building requests](https://github.com/o0lp/fetchly/blob/main/docs/requests.md): URLs, parameters, headers, JSON, and forms.
 - [Clients and ownership](https://github.com/o0lp/fetchly/blob/main/docs/clients.md): shared defaults, custom clients, cancellation, and parallel tests.
 - [Recipes](https://github.com/o0lp/fetchly/blob/main/docs/recipes.md): authentication, uploads, setup calls, polling, and failure reports.
+- [Bug reports](https://github.com/o0lp/fetchly/blob/main/docs/bug-reports.md): paste-ready failures, curl commands, and recording every request of a test.
 - [Responses and errors](https://github.com/o0lp/fetchly/blob/main/docs/responses.md): typed data, disposal, exceptions, and diagnostics.
 - [API reference and migration](https://github.com/o0lp/fetchly/blob/main/docs/api-reference.md): public entry points and migration decisions.
 
@@ -84,6 +134,7 @@ expands this quick start:
 | Inspect API errors as test results | HTTP 4xx/5xx remain responses, not automatically thrown exceptions. |
 | Inspect the actual sent body and final URL | `SentBody` and `FinalUri` on service responses. |
 | Upload files and fill route templates | `Files` and `PathParams`, with escaping handled for you. |
+| Paste a failure into a bug tracker as it is | `ToBugReport()` has the request, the response, and a `curl` command, with secrets masked. |
 | Report a failure without leaking tokens | `ToDiagnosticString()` redacts sensitive headers and query values by name. |
 | Use existing .NET messages | `FetchlyClient.SendAsync(HttpRequestMessage, ...)`. |
 | Keep tests framework-independent | Use Softly, another assertion library, or your framework's assertions. |

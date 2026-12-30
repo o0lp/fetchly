@@ -7,14 +7,14 @@
     <Deterministic>true</Deterministic>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>o0lp</Authors>
     <Copyright>Copyright (c) o0lp</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageReleaseNotes>https://github.com/o0lp/fetchly/blob/main/changelog.md</PackageReleaseNotes>
-    <PackageProjectUrl>https://github.com/o0lp/fetchly</PackageProjectUrl>
+    <PackageProjectUrl>https://fetchly.o0lp.com</PackageProjectUrl>
     <RepositoryUrl>https://github.com/o0lp/fetchly</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
