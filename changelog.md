@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (unreleased)
+## 1.2.0 (2026-12-30)
 
 Everything here is additive. Code written or compiled against 1.1.0 keeps working.
 

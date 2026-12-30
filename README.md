@@ -468,7 +468,7 @@ the same file size and timestamp from being reused when switching targets.
 
 For a local feed, add the absolute `artifacts` directory as a package source in
 the consumer. The package version is set in `Directory.Build.props`.
-Packing validates the package against the published 1.1.0 API baseline but does
+Packing validates the package against the published 1.2.0 API baseline but does
 not publish or release it. Run the package-consumer checks with
 `pwsh tests/PackageConsumer/verify.ps1 -PackageDirectory artifacts`: these restore
 the packed package, exercise both Standard assets on .NET 8, and run a consumer

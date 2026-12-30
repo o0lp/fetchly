@@ -88,7 +88,7 @@ representative models.
 
 See [README development commands](../README.md#development-and-packaging).
 The 1.2 release preserves the 1.1.0 signatures, named parameters, overloads,
-and behavior. Package validation compares to the published 1.1.0 package; the
+and behavior. Package validation compares to the published 1.2.0 package; the
 package consumer also exercises source calls and already-compiled 0.2.0, 1.0.0 and 1.1.0 callers.
 New methods on existing types are extensions in `Fetchly.Extensions`, because adding them
 to the types or the `Fetchly` namespace could change or break calls to a consumer's own
