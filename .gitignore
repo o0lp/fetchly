@@ -4,3 +4,19 @@
 TestResults/
 artifacts/
 .vs/
+
+# Python
+__pycache__/
+*.egg-info/
+python/dist/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# TypeScript
+node_modules/
+typescript/dist/
+
+# Java
+java/target/
