@@ -77,6 +77,20 @@ class Server:
     seen: list[Any]
 
 
+class FixtureServer(ThreadingHTTPServer):
+    tls: ssl.SSLContext | None = None
+
+    def get_request(self) -> tuple[socket.socket, Any]:
+        connection, address = super().get_request()
+        if self.tls is None:
+            return connection, address
+        try:
+            return self.tls.wrap_socket(connection, server_side=True), address
+        except BaseException:
+            connection.close()
+            raise
+
+
 @pytest.fixture
 def server(monkeypatch: pytest.MonkeyPatch) -> Iterator[Server]:
     monkeypatch.setenv("NO_PROXY", "*")
@@ -86,11 +100,10 @@ def server(monkeypatch: pytest.MonkeyPatch) -> Iterator[Server]:
 
 def run_server(tls: ssl.SSLContext | None = None) -> Iterator[Server]:
     seen: list[Any] = []
-    server = ThreadingHTTPServer(("127.0.0.1", 0), type("Own", (Handler,), {"seen": seen}))
+    server = FixtureServer(("127.0.0.1", 0), type("Own", (Handler,), {"seen": seen}))
+    server.tls = tls
     server.daemon_threads = True
     server.block_on_close = False
-    if tls is not None:
-        server.socket = tls.wrap_socket(server.socket, server_side=True)
     threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
     yield Server(f"{'https' if tls else 'http'}://127.0.0.1:{server.server_port}", seen)
     server.shutdown()
@@ -258,6 +271,15 @@ def test_https_checks_the_certificate(safe_server: Server, trusting: ssl.SSLCont
         client.get("drip", timeout=0.3)
     with pytest.raises(fetchly.RequestError, match="CERTIFICATE_VERIFY_FAILED"):
         fetchly.get(safe_server.url)
+
+
+def test_https_server_accepts_a_trusted_request_after_a_failed_handshake(
+    safe_server: Server, trusting: ssl.SSLContext
+) -> None:
+    with pytest.raises(fetchly.RequestError, match="CERTIFICATE_VERIFY_FAILED"):
+        fetchly.get(safe_server.url)
+    assert fetchly.Client(safe_server.url, ssl_context=trusting).get("x").ok
+    assert len(safe_server.seen) == 1
 
 
 def test_a_redirect_never_leaves_https(safe_server: Server, trusting: ssl.SSLContext) -> None:

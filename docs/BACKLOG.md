@@ -13,6 +13,7 @@ Items follow the [backlog standard](https://github.com/o0lp/o0lp-site/blob/main/
 
 Asked for by the owner on 2026-12-30: the packages for the most used testing languages, kept in sync.
 
+- [x] **Reliable Python HTTPS test server (Python).** Fixed: HTTPS tests start, reject untrusted certificates, and still accept a trusted request after a failed handshake.
 - [x] **Fetchly for Python (Python).** Version 0.1.0 is on PyPI since 2026-12-30. Installed from there, all its tests pass. The shared cases pass on Python 3.11 to 3.15, and the website has its guides.
 - [x] **Fetchly for TypeScript and JavaScript (TypeScript).** Version 0.1.0 is on npm as `@o0lp/fetchly` since 2026-12-30. Installed from there, the examples of the website pass. The shared cases pass on Node.js 22 to 26 and on Windows, and the website has its guides.
 - [ ] **Fetchly for Java (Java).** On Maven Central as `com.o0lp:fetchly`. Built on 2026-12-30 in `java/`. Acceptance criteria: it passes every case in `spec/` on Java 17, 21 and 25 and on Windows; a project gets it from Maven Central; the website has its guides.
