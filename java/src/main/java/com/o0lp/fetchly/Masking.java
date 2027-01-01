@@ -16,6 +16,7 @@ final class Masking {
     private static final Pattern SENSITIVE_FIELD = Pattern.compile("(?i)token|secret|password|passwd|pwd|credential"
             + "|api[_-]?key|private[_-]?key|authorization|cookie|^(jwt|pw|session[_-]?id|cvv|cvc)\\z");
     private static final Pattern QUERY_PAIR = Pattern.compile("(?<=[?&])([^=&]*+)=[^&]*");
+    private static final Pattern UNRESERVED_ESCAPE = Pattern.compile("%([0-9a-f]{2})", Pattern.CASE_INSENSITIVE);
     // The end of a value can be missing, because a long body is cut before it is masked. The possessive repeats (*+)
     // keep Java from running out of stack in a long text.
     private static final String TEXT = "\"(?:[^\"\\\\]|\\\\.)*+(?:\"|\\\\?\\z)";
@@ -41,6 +42,7 @@ final class Masking {
     /** Masks query values, and leaves out user information and the fragment, which can carry credentials. */
     static String maskAddress(String address) {
         var plain = address.replaceFirst("(?s)#.*", "").replaceFirst("(?i)^([a-z][a-z0-9+.-]*:)?//[^/?]*@", "$1//");
+        plain = normalizeUnreserved(plain);
         return replace(QUERY_PAIR, plain, pair -> isSensitive(decode(pair.group(1))));
     }
 
@@ -97,6 +99,15 @@ final class Masking {
             var bytes = new ByteArrayOutputStream();
             for (var code : part.group().substring(1).split("%")) bytes.write(Integer.parseInt(code, 16));
             return Matcher.quoteReplacement(bytes.toString(StandardCharsets.UTF_8));
+        });
+    }
+
+    private static String normalizeUnreserved(String address) {
+        return UNRESERVED_ESCAPE.matcher(address).replaceAll(match -> {
+            var value = (char) Integer.parseInt(match.group(1), 16);
+            return Character.isLetterOrDigit(value) && value < 128 || "-._~".indexOf(value) >= 0
+                    ? String.valueOf(value)
+                    : match.group();
         });
     }
 }
