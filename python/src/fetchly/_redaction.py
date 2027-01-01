@@ -18,6 +18,7 @@ _SENSITIVE_FIELD = re.compile(
     re.IGNORECASE,
 )
 _QUERY_PAIR = re.compile(r"(?<=[?&])([^=&]*)=[^&]*")
+_UNRESERVED_ESCAPE = re.compile(r"%([0-9a-f]{2})", re.IGNORECASE)
 # The end of a value can be missing, because a long body is cut before it is masked.
 # A list or an object is masked as a whole.
 _JSON_PROPERTY = re.compile(
@@ -43,9 +44,15 @@ def mask_address(address: str) -> str:
     except ValueError:
         return "(invalid URL)"
     address = urlunsplit((parts.scheme, parts.netloc.rpartition("@")[2], parts.path, parts.query, ""))
+    address = _UNRESERVED_ESCAPE.sub(_normalize_unreserved, address)
     return _QUERY_PAIR.sub(
         lambda pair: f"{pair[1]}={MASK}" if is_sensitive(unquote(pair[1])) else pair[0], address
     )
+
+
+def _normalize_unreserved(match: re.Match[str]) -> str:
+    character = chr(int(match[1], 16))
+    return character if character.isascii() and (character.isalnum() or character in "-._~") else match[0]
 
 
 def mask_header(name: str, value: str) -> str:

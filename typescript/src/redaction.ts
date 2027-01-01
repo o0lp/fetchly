@@ -26,10 +26,17 @@ export function isSensitiveField(name: string): boolean {
 
 /** Masks query values, and leaves out user information and the fragment, which can carry credentials. */
 export function maskAddress(address: string): string {
-    return address
+    return normalizeUnreserved(address)
         .replace(/#[^]*$/, "")
         .replace(/^([a-z][a-z0-9+.-]*:)?\/\/[^/?]*@/i, "$1//")
         .replace(QUERY_PAIR, (pair, name) => (isSensitive(decode(name)) ? `${name}=${MASK}` : pair));
+}
+
+function normalizeUnreserved(address: string): string {
+    return address.replace(/%([0-9a-f]{2})/gi, (escape, hex: string) => {
+        const character = String.fromCharCode(Number.parseInt(hex, 16));
+        return /[a-z0-9._~-]/i.test(character) ? character : escape;
+    });
 }
 
 /** Masks the value of a header by the name of the header. */
